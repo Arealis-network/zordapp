@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes genieEmerge {
+  0% {
+    opacity: 0;
+    transform: perspective(600px) translateY(34px) scaleX(0.32) scaleY(0.18) skewX(-8deg);
+    filter: blur(4px);
+  }
+  55% {
+    opacity: 1;
+    transform: perspective(600px) translateY(-4px) scaleX(1.03) scaleY(1.02) skewX(2deg);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(600px) translateY(0) scaleX(1) scaleY(1) skewX(0deg);
+  }
+}
+
+@keyframes genieSuction {
+  0% {
+    opacity: 1;
+    transform: perspective(600px) translateY(0) scaleX(1) scaleY(1);
+  }
+  45% {
+    opacity: 0.92;
+    transform: perspective(600px) translateY(-10px) scaleX(0.68) scaleY(1.12) skewX(5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(600px) translateY(-70px) scaleX(0.15) scaleY(0.12) skewX(-10deg);
+  }
+}
+
+@keyframes scanBeam {
+  0% {
+    top: 8%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 88%;
+    opacity: 0;
+  }
+}
+
+@keyframes pillPop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.22s ease-out forwards;
+}
+
+.animate-genieEmerge {
+  transform-origin: bottom center;
+  animation: genieEmerge 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-genieSuction {
+  transform-origin: top center;
+  animation: genieSuction 0.65s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+}
+
+.animate-scanBeam {
+  animation: scanBeam 1.2s ease-in-out infinite;
+}
+
+.animate-pillPop {
+  animation: pillPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
