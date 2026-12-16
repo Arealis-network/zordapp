@@ -140,7 +140,11 @@ const getInitialShareBootstrap = (): ShareBootstrap => {
     };
   }
 
-  const token = extractShareToken(window.location.pathname);
+  const token = extractShareToken(
+    window.location.pathname,
+    window.location.search,
+    window.location.hash
+  );
   if (!token) {
     return {
       orders: storedOrders,

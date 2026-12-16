@@ -12,7 +12,11 @@ export const getAppBaseUrl = (): string => {
     return envUrl.replace(/\/+$/, '');
   }
   if (typeof window !== 'undefined' && window.location?.origin) {
-    return window.location.origin;
+    const cleanPath = window.location.pathname
+      .replace(/\/index\.html$/i, '')
+      .replace(/\/r\/.*$/i, '')
+      .replace(/\/+$/, '');
+    return `${window.location.origin}${cleanPath}`;
   }
   return 'https://zord.app';
 };
@@ -157,24 +161,36 @@ export const decodeOrderPayload = (encoded: string, fallbackShareLink = ''): Ord
 };
 
 /**
- * Build a shareable `/r/:token` URL using the active domain.
- * When `order` is provided, embeds a compact snapshot so the link works across devices with mock data.
+ * Build a shareable `/?r=:token` URL using the active domain and subpath.
+ * Using a query parameter avoids 404s on static hosts like GitHub Pages.
  */
 export const buildShareUrl = (token: string, order?: Order): string => {
   const cleanToken = token.toLowerCase().replace(/^\/+|\/+$/g, '');
-  const baseUrl = `${getAppBaseUrl()}/r/${cleanToken}`;
+  const baseUrl = `${getAppBaseUrl()}/?r=${encodeURIComponent(cleanToken)}`;
   if (!order) return baseUrl;
   const encoded = encodeOrderPayload(order);
-  return encoded ? `${baseUrl}?d=${encoded}` : baseUrl;
+  return encoded ? `${baseUrl}&d=${encoded}` : baseUrl;
 };
 
 /**
- * Extract the share token from a `/r/:token` pathname.
+ * Extract the share token from `?r=:token`, `#/r/:token`, or `/r/:token`.
  */
-export const extractShareToken = (pathname: string): string | null => {
-  if (!pathname.startsWith('/r/')) return null;
-  const token = pathname.slice(3).split('/')[0]?.trim();
-  return token ? token.toLowerCase() : null;
+export const extractShareToken = (pathname: string, search = '', hash = ''): string | null => {
+  const queryToken = new URLSearchParams(search).get('r')?.trim();
+  if (queryToken) return queryToken.toLowerCase();
+
+  if (hash.startsWith('#/r/')) {
+    const hashToken = hash.slice(4).split(/[/?#]/)[0]?.trim();
+    if (hashToken) return hashToken.toLowerCase();
+  }
+
+  const markerIndex = pathname.indexOf('/r/');
+  if (markerIndex !== -1) {
+    const pathToken = pathname.slice(markerIndex + 3).split('/')[0]?.trim();
+    if (pathToken) return pathToken.toLowerCase();
+  }
+
+  return null;
 };
 
 /**
@@ -185,10 +201,12 @@ export const findOrderByShareToken = (orders: Order[], token: string): Order | u
   return orders.find((o) => {
     if (o.code.toLowerCase() === normalized) return true;
     try {
-      const path = new URL(o.shareLink, 'https://zord.app').pathname.toLowerCase();
-      return path === `/r/${normalized}` || path.endsWith(`/${normalized}`);
+      const parsed = new URL(o.shareLink, 'https://zord.app');
+      if (parsed.searchParams.get('r')?.toLowerCase() === normalized) return true;
+      const path = parsed.pathname.toLowerCase();
+      return path === `/r/${normalized}` || path.endsWith(`/r/${normalized}`);
     } catch {
-      return o.shareLink.toLowerCase().includes(`/r/${normalized}`);
+      return o.shareLink.toLowerCase().includes(normalized);
     }
   });
 };
