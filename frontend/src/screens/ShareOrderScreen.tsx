@@ -4,6 +4,7 @@ import {
   Check,
   ChevronLeft,
   Copy,
+  ExternalLink,
   Lock,
   Mail,
   Phone,
@@ -109,23 +110,31 @@ export const ShareOrderScreen: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-2 gap-2.5 pt-1">
-          <div
-            className={`min-w-0 overflow-hidden rounded-2xl p-3 border flex items-center gap-2.5 ${
-              darkMode ? 'bg-slate-800/50 border-slate-800' : 'bg-slate-50/90 border-slate-200/70'
+          <a
+            href={activeOrder.shareLink || '#'}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`min-w-0 overflow-hidden rounded-2xl p-3 border flex items-center gap-2.5 cursor-pointer transition ${
+              darkMode
+                ? 'bg-slate-800/50 border-slate-800 hover:border-indigo-500/50 hover:bg-slate-800'
+                : 'bg-slate-50/90 border-slate-200/70 hover:border-indigo-300 hover:bg-indigo-50/40'
             }`}
           >
             <ShieldCheck className="w-4 h-4 text-indigo-500 shrink-0" />
             <div className="min-w-0 flex-1">
               <p
-                className={`text-xs font-bold truncate ${
+                className={`text-xs font-bold truncate flex items-center gap-1 ${
                   darkMode ? 'text-white' : 'text-slate-900'
                 }`}
               >
-                {t.protectedLink}
+                <span className="truncate">{t.protectedLink}</span>
+                <ExternalLink className="w-3 h-3 text-indigo-500 shrink-0" />
               </p>
-              <p className="text-[10px] text-slate-500 truncate">{activeOrder.shareLink}</p>
+              <p className="text-[10px] text-indigo-500 underline truncate">
+                {activeOrder.shareLink}
+              </p>
             </div>
-          </div>
+          </a>
 
           <div
             className={`min-w-0 overflow-hidden rounded-2xl p-3 border flex items-center gap-2.5 ${

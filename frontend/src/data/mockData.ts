@@ -1,4 +1,5 @@
 import { Activity, Counterparty, Order } from '../types/zord';
+import { buildShareUrl } from '../utils/shareLinks';
 
 export const INITIAL_COUNTERPARTIES: Counterparty[] = [
   {
@@ -53,7 +54,7 @@ export const INITIAL_ORDERS: Order[] = [
     deliveredQty: 60,
     paidAmount: 21000,
     pendingProposal: null,
-    shareLink: 'https://zord.app/r/abc-104x9',
+    shareLink: buildShareUrl('abc-104x9'),
     deliveries: [
       { id: 'del-1', qty: 60, date: 'Yesterday, 4:15 PM', note: 'Batch #B12 received at site gate', verified: true },
     ],
@@ -101,7 +102,7 @@ export const INITIAL_ORDERS: Order[] = [
       reason: '45 bundles ready in current mill dispatch; remaining 5 can wait.',
       status: 'pending',
     },
-    shareLink: 'https://zord.app/r/shree-105k2',
+    shareLink: buildShareUrl('shree-105k2'),
     deliveries: [],
     payments: [],
     evidence: [],

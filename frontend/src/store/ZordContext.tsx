@@ -20,6 +20,14 @@ import {
   TranslationDictionary,
 } from '../types/zord';
 import { formatINR, parseQuickOrderText } from '../utils/formatters';
+import {
+  buildShareUrl,
+  decodeOrderPayload,
+  extractShareToken,
+  findOrderByShareToken,
+  loadStoredOrders,
+  saveStoredOrders,
+} from '../utils/shareLinks';
 
 interface ZordContextValue {
   screen: ScreenId;
@@ -111,8 +119,67 @@ interface ZordContextValue {
 
 const ZordContext = createContext<ZordContextValue | null>(null);
 
+interface ShareBootstrap {
+  orders: Order[];
+  initialScreen: ScreenId;
+  initialOrderId: string;
+  initialRecipientPhone: string;
+}
+
+const getInitialShareBootstrap = (): ShareBootstrap => {
+  const storedOrders = loadStoredOrders(INITIAL_ORDERS);
+  const defaultOrderId = storedOrders[0]?.id || 'ord-101';
+  const defaultPhone = INITIAL_COUNTERPARTIES[0]?.phone || '+91 98201 44510';
+
+  if (typeof window === 'undefined') {
+    return {
+      orders: storedOrders,
+      initialScreen: 'home',
+      initialOrderId: defaultOrderId,
+      initialRecipientPhone: defaultPhone,
+    };
+  }
+
+  const token = extractShareToken(window.location.pathname);
+  if (!token) {
+    return {
+      orders: storedOrders,
+      initialScreen: 'home',
+      initialOrderId: defaultOrderId,
+      initialRecipientPhone: defaultPhone,
+    };
+  }
+
+  let orders = storedOrders;
+  let matched = findOrderByShareToken(orders, token);
+
+  if (!matched) {
+    const encoded = new URLSearchParams(window.location.search).get('d');
+    if (encoded) {
+      const decoded = decodeOrderPayload(encoded, window.location.href);
+      if (decoded) {
+        matched = decoded;
+        if (!orders.some((o) => o.id === decoded.id)) {
+          orders = [decoded, ...orders];
+        }
+      }
+    }
+  }
+
+  const targetOrder = matched || orders[0];
+  const matchedCp = INITIAL_COUNTERPARTIES.find((c) => c.id === targetOrder?.counterpartyId);
+
+  return {
+    orders,
+    initialScreen: 'recipient_otp',
+    initialOrderId: targetOrder?.id || defaultOrderId,
+    initialRecipientPhone: matchedCp?.phone || defaultPhone,
+  };
+};
+
 export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [screen, setScreen] = useState<ScreenId>('home');
+  const [bootstrap] = useState<ShareBootstrap>(getInitialShareBootstrap);
+  const [screen, setScreen] = useState<ScreenId>(bootstrap.initialScreen);
   const [activeTab, setActiveTab] = useState<TabId>('home');
 
   const [language, setLanguage] = useState<Language>('en');
@@ -120,10 +187,10 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const t = TRANSLATIONS[language] || TRANSLATIONS.en;
 
   const [counterparties] = useState<Counterparty[]>(INITIAL_COUNTERPARTIES);
-  const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
+  const [orders, setOrders] = useState<Order[]>(bootstrap.orders);
   const [activities, setActivities] = useState<Activity[]>(INITIAL_ACTIVITIES);
 
-  const [activeOrderId, setActiveOrderId] = useState<string>('ord-101');
+  const [activeOrderId, setActiveOrderId] = useState<string>(bootstrap.initialOrderId);
   const [draftOrder, setDraftOrder] = useState<DraftOrder>({
     counterpartyId: 'cp-abc',
     counterpartyName: 'ABC Traders',
@@ -145,7 +212,7 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
 
   // Recipient OTP & Action State
-  const [recipientPhone, setRecipientPhone] = useState<string>('+91 98201 44510');
+  const [recipientPhone, setRecipientPhone] = useState<string>(bootstrap.initialRecipientPhone);
   const [otpSent, setOtpSent] = useState<boolean>(false);
   const [otpCode, setOtpCode] = useState<string>('');
   const [otpVerified, setOtpVerified] = useState<boolean>(false);
@@ -178,6 +245,10 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const showToast = (message: string, tone: ToastTone = 'dark') => {
     setToast({ id: Date.now(), message, tone });
   };
+
+  useEffect(() => {
+    saveStoredOrders(orders);
+  }, [orders]);
 
   useEffect(() => {
     if (!toast) return;
@@ -276,7 +347,7 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
       deliveredQty: 0,
       paidAmount: 0,
       pendingProposal: null,
-      shareLink: `https://zord.app/r/${newCode.toLowerCase()}`,
+      shareLink: '',
       deliveries: [],
       payments: [],
       evidence: draftOrder.sourcePreviewTitle
@@ -301,6 +372,8 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
       ],
       questions: [],
     };
+
+    createdOrder.shareLink = buildShareUrl(newCode, createdOrder);
 
     setOrders((prev) => [createdOrder, ...prev]);
     setActiveOrderId(newId);
