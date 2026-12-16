@@ -15,7 +15,6 @@ export const RecipientOrderScreen: React.FC = () => {
   const {
     darkMode,
     t,
-    goTab,
     activeOrder,
     proposalSentBanner,
     setScreen,
@@ -32,16 +31,6 @@ export const RecipientOrderScreen: React.FC = () => {
     <div className="px-5 pt-4 pb-12 space-y-5 animate-fadeIn">
       <div className="flex items-center justify-between">
         <ZordLogo size="sm" dark={darkMode} />
-        <button
-          onClick={() => goTab('home')}
-          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border ${
-            darkMode
-              ? 'bg-slate-900 text-slate-200 border-slate-800'
-              : 'bg-slate-100 text-slate-700 border-slate-200'
-          }`}
-        >
-          <span>{t.switchToBuyerView}</span>
-        </button>
       </div>
 
       <div className="flex items-center justify-between gap-2">

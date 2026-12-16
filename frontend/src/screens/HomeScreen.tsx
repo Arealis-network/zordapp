@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight, Moon, Plus, Smartphone, Sun } from 'lucide-react';
+import { ChevronRight, Moon, Plus, Sun } from 'lucide-react';
 import { ZordLogo } from '../components/common/ZordLogo';
 import { useZord } from '../store/ZordContext';
 import { Language } from '../types/zord';
@@ -13,7 +13,6 @@ export const HomeScreen: React.FC = () => {
     language,
     setLanguage,
     t,
-    launchRecipientView,
     startNewOrder,
     goTab,
     openOrderTracking,
@@ -71,18 +70,6 @@ export const HomeScreen: React.FC = () => {
             }`}
           >
             {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-
-          <button
-            onClick={() => launchRecipientView('ord-101')}
-            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border transition active:scale-[0.98] ${
-              darkMode
-                ? 'bg-indigo-950/80 text-indigo-300 border-indigo-800/70 hover:bg-indigo-900'
-                : 'bg-indigo-50 text-indigo-700 border-indigo-100 hover:bg-indigo-100'
-            }`}
-          >
-            <Smartphone className="w-3.5 h-3.5" />
-            <span>{t.recipientView}</span>
           </button>
         </div>
       </div>

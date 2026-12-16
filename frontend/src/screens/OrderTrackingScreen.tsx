@@ -94,13 +94,6 @@ export const OrderTrackingScreen: React.FC = () => {
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
             {t.currentOrderPosition}
           </span>
-          <span
-            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-              darkMode ? 'bg-indigo-950 text-indigo-300' : 'bg-indigo-50 text-indigo-700'
-            }`}
-          >
-            Version {activeOrder.lockedVersion} {t.versionLockedBadge}
-          </span>
         </div>
 
         <div className="grid grid-cols-3 gap-2 text-center">

@@ -1,16 +1,13 @@
 import React from 'react';
 import {
-  ArrowRight,
   Check,
   ChevronLeft,
   Copy,
   ExternalLink,
-  Lock,
   Mail,
   Phone,
   Share2,
   ShieldCheck,
-  Smartphone,
 } from 'lucide-react';
 import { useZord } from '../store/ZordContext';
 import { formatINR } from '../utils/formatters';
@@ -26,7 +23,6 @@ export const ShareOrderScreen: React.FC = () => {
     handleCopyLink,
     handleShareWhatsApp,
     handleShareEmail,
-    launchRecipientView,
   } = useZord();
 
   return (
@@ -42,10 +38,6 @@ export const ShareOrderScreen: React.FC = () => {
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200/80">
-          <Lock className="w-3.5 h-3.5" /> Version {activeOrder.lockedVersion}{' '}
-          {t.versionLockedBadge}
-        </span>
         <button
           onClick={() => goTab('home')}
           className="text-xs font-semibold text-slate-400 hover:text-slate-600"
@@ -195,35 +187,6 @@ export const ShareOrderScreen: React.FC = () => {
         >
           <Mail className="w-4 h-4 text-indigo-500" />
           <span>{t.shareEmail}</span>
-        </button>
-      </div>
-
-      <div
-        className={`rounded-2xl p-4 border space-y-2.5 ${
-          darkMode ? 'bg-indigo-950/40 border-indigo-900/60' : 'bg-indigo-50/80 border-indigo-100'
-        }`}
-      >
-        <div className="flex items-center justify-between">
-          <span
-            className={`text-xs font-bold flex items-center gap-1.5 ${
-              darkMode ? 'text-indigo-200' : 'text-indigo-950'
-            }`}
-          >
-            <Smartphone className="w-4 h-4 text-indigo-500" />
-            {t.simulateRecipient} {activeOrder.counterpartyName}
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={() => launchRecipientView(activeOrder.id)}
-          className={`w-full py-3 px-4 rounded-xl font-bold text-xs shadow-2xs flex items-center justify-center gap-2 transition active:scale-[0.98] ${
-            darkMode
-              ? 'bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-indigo-800/70'
-              : 'bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200'
-          }`}
-        >
-          <span>Open Recipient Experience (OTP)</span>
-          <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
     </div>

@@ -7,7 +7,6 @@ export const RecipientOtpScreen: React.FC = () => {
   const {
     darkMode,
     t,
-    goTab,
     activeOrder,
     recipientPhone,
     setRecipientPhone,
@@ -25,12 +24,6 @@ export const RecipientOtpScreen: React.FC = () => {
     <div className="px-5 pt-5 pb-10 space-y-6 animate-fadeIn">
       <div className="flex items-center justify-between">
         <ZordLogo size="sm" dark={darkMode} />
-        <button
-          onClick={() => goTab('home')}
-          className="text-xs font-semibold text-slate-400 hover:text-slate-600"
-        >
-          {t.exitGuestView}
-        </button>
       </div>
 
       <div className="space-y-2 pt-2">

@@ -12,7 +12,6 @@ export const ProfileTab: React.FC = () => {
     setLanguage,
     t,
     openRelationship,
-    launchRecipientView,
   } = useZord();
 
   return (
@@ -167,19 +166,6 @@ export const ProfileTab: React.FC = () => {
             }`}
           >
             <span>{t.openAbcHistory}</span>
-            <ChevronRight
-              className={`w-4 h-4 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`}
-            />
-          </button>
-          <button
-            onClick={() => launchRecipientView('ord-101')}
-            className={`w-full py-2.5 px-3.5 rounded-xl text-xs font-semibold border flex items-center justify-between transition ${
-              darkMode
-                ? 'bg-slate-900 text-slate-200 border-slate-800 hover:bg-slate-800'
-                : 'bg-white text-slate-800 border-indigo-100 hover:bg-indigo-50/50'
-            }`}
-          >
-            <span>{t.openRecipientFlow}</span>
             <ChevronRight
               className={`w-4 h-4 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`}
             />
