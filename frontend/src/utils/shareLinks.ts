@@ -162,14 +162,11 @@ export const decodeOrderPayload = (encoded: string, fallbackShareLink = ''): Ord
 
 /**
  * Build a shareable `/?r=:token` URL using the active domain and subpath.
- * Using a query parameter avoids 404s on static hosts like GitHub Pages.
+ * Order state is synced in real time via Firebase Firestore.
  */
-export const buildShareUrl = (token: string, order?: Order): string => {
+export const buildShareUrl = (token: string, _order?: Order): string => {
   const cleanToken = token.toLowerCase().replace(/^\/+|\/+$/g, '');
-  const baseUrl = `${getAppBaseUrl()}/?r=${encodeURIComponent(cleanToken)}`;
-  if (!order) return baseUrl;
-  const encoded = encodeOrderPayload(order);
-  return encoded ? `${baseUrl}&d=${encoded}` : baseUrl;
+  return `${getAppBaseUrl()}/?r=${encodeURIComponent(cleanToken)}`;
 };
 
 /**

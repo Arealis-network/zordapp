@@ -198,7 +198,9 @@ export const OrderTrackingScreen: React.FC = () => {
               Change proposed by {activeOrder.pendingProposal.proposedBy}
             </span>
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">
-              Pending
+              {activeOrder.pendingProposal.status === 'countered'
+                ? 'Awaiting counterparty'
+                : 'Pending'}
             </span>
           </div>
 
@@ -221,7 +223,7 @@ export const OrderTrackingScreen: React.FC = () => {
             <p className="text-slate-500 italic">“{activeOrder.pendingProposal.reason}”</p>
           </div>
 
-          {showCounterBox && (
+          {activeOrder.pendingProposal.status === 'pending' && showCounterBox && (
             <div
               className={`rounded-2xl p-3 border space-y-2 ${
                 darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
@@ -253,40 +255,46 @@ export const OrderTrackingScreen: React.FC = () => {
             </div>
           )}
 
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={handleAcceptProposal}
-              className="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition active:scale-95"
-            >
-              Accept change
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setCounterQty(activeOrder.pendingProposal?.newValue ?? activeOrder.quantity);
-                setShowCounterBox((prev) => !prev);
-              }}
-              className={`py-2.5 px-2 rounded-xl border text-xs font-bold transition active:scale-95 ${
-                darkMode
-                  ? 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700'
-                  : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200'
-              }`}
-            >
-              Counter
-            </button>
-            <button
-              type="button"
-              onClick={handleRejectProposal}
-              className={`py-2.5 px-2 rounded-xl border text-xs font-bold transition active:scale-95 ${
-                darkMode
-                  ? 'bg-slate-900 hover:bg-rose-950/50 text-rose-400 border-rose-900/60'
-                  : 'bg-white hover:bg-rose-50 text-rose-600 border-rose-200'
-              }`}
-            >
-              Reject
-            </button>
-          </div>
+          {activeOrder.pendingProposal.status === 'pending' ? (
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={handleAcceptProposal}
+                className="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition active:scale-95"
+              >
+                Accept change
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCounterQty(activeOrder.pendingProposal?.newValue ?? activeOrder.quantity);
+                  setShowCounterBox((prev) => !prev);
+                }}
+                className={`py-2.5 px-2 rounded-xl border text-xs font-bold transition active:scale-95 ${
+                  darkMode
+                    ? 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700'
+                    : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200'
+                }`}
+              >
+                Counter
+              </button>
+              <button
+                type="button"
+                onClick={handleRejectProposal}
+                className={`py-2.5 px-2 rounded-xl border text-xs font-bold transition active:scale-95 ${
+                  darkMode
+                    ? 'bg-slate-900 hover:bg-rose-950/50 text-rose-400 border-rose-900/60'
+                    : 'bg-white hover:bg-rose-50 text-rose-600 border-rose-200'
+                }`}
+              >
+                Reject
+              </button>
+            </div>
+          ) : (
+            <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+              Waiting for {activeOrder.counterpartyName} to accept or counter your offer.
+            </p>
+          )}
         </div>
       )}
 

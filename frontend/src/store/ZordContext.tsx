@@ -21,6 +21,11 @@ import {
 } from '../types/zord';
 import { formatINR, parseQuickOrderText } from '../utils/formatters';
 import {
+  subscribeToAllOrders,
+  subscribeToOrderByToken,
+  syncOrderToFirestore,
+} from '../services/firebaseSync';
+import {
   buildShareUrl,
   decodeOrderPayload,
   extractShareToken,
@@ -124,6 +129,7 @@ interface ShareBootstrap {
   initialScreen: ScreenId;
   initialOrderId: string;
   initialRecipientPhone: string;
+  initialShareToken: string | null;
 }
 
 const getInitialShareBootstrap = (): ShareBootstrap => {
@@ -137,6 +143,7 @@ const getInitialShareBootstrap = (): ShareBootstrap => {
       initialScreen: 'home',
       initialOrderId: defaultOrderId,
       initialRecipientPhone: defaultPhone,
+      initialShareToken: null,
     };
   }
 
@@ -151,6 +158,7 @@ const getInitialShareBootstrap = (): ShareBootstrap => {
       initialScreen: 'home',
       initialOrderId: defaultOrderId,
       initialRecipientPhone: defaultPhone,
+      initialShareToken: null,
     };
   }
 
@@ -178,6 +186,7 @@ const getInitialShareBootstrap = (): ShareBootstrap => {
     initialScreen: 'recipient_otp',
     initialOrderId: targetOrder?.id || defaultOrderId,
     initialRecipientPhone: matchedCp?.phone || defaultPhone,
+    initialShareToken: token,
   };
 };
 
@@ -253,6 +262,43 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     saveStoredOrders(orders);
   }, [orders]);
+
+  useEffect(() => {
+    if (bootstrap.initialShareToken) {
+      return subscribeToOrderByToken(bootstrap.initialShareToken, (remoteOrder) => {
+        setOrders((prev) => {
+          const exists = prev.some(
+            (o) => o.id === remoteOrder.id || o.code.toLowerCase() === remoteOrder.code.toLowerCase()
+          );
+          if (!exists) return [remoteOrder, ...prev];
+          return prev.map((o) =>
+            o.id === remoteOrder.id || o.code.toLowerCase() === remoteOrder.code.toLowerCase()
+              ? remoteOrder
+              : o
+          );
+        });
+        setActiveOrderId(remoteOrder.id);
+      });
+    }
+
+    return subscribeToAllOrders((remoteOrders) => {
+      if (remoteOrders.length === 0) return;
+      setOrders((prev) => {
+        const merged = [...prev];
+        remoteOrders.forEach((remote) => {
+          const idx = merged.findIndex(
+            (o) => o.id === remote.id || o.code.toLowerCase() === remote.code.toLowerCase()
+          );
+          if (idx >= 0) {
+            merged[idx] = remote;
+          } else {
+            merged.unshift(remote);
+          }
+        });
+        return merged;
+      });
+    });
+  }, [bootstrap.initialShareToken]);
 
   useEffect(() => {
     if (!toast) return;
@@ -377,7 +423,8 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
       questions: [],
     };
 
-    createdOrder.shareLink = buildShareUrl(newCode, createdOrder);
+    createdOrder.shareLink = buildShareUrl(newCode);
+    void syncOrderToFirestore(createdOrder, newCode);
 
     setOrders((prev) => [createdOrder, ...prev]);
     setActiveOrderId(newId);
@@ -447,41 +494,50 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const handleRecipientAgree = () => {
+  const mutateActiveOrder = (updater: (order: Order) => Order | null) => {
     setOrders((prev) =>
       prev.map((o) => {
         if (o.id !== activeOrder.id) return o;
-        const alreadyLogged = o.history.some(
-          (h) => h.version === o.version && h.title.includes('Accepted by both parties')
-        );
-        return {
-          ...o,
-          mutuallyAccepted: true,
-          lockedVersion: o.version,
-          status: o.deliveredQty > 0 ? 'in_delivery' : 'mutually_accepted',
-          statusLabel:
-            o.deliveredQty > 0
-              ? 'Delivery in progress'
-              : `Version ${o.version} — Accepted by both parties`,
-          nextActionText:
-            o.deliveredQty > 0
-              ? 'Waiting for supplier to confirm the remaining delivery.'
-              : 'Order mutually accepted. Ready for delivery updates.',
-          history: alreadyLogged
-            ? o.history
-            : [
-                ...o.history,
-                {
-                  id: 'h-' + Date.now(),
-                  version: o.version,
-                  title: `Version ${o.version} — Accepted by both parties`,
-                  time: 'Just now',
-                  immutable: true,
-                },
-              ],
-        };
+        const updated = updater(o);
+        if (!updated) return o;
+        void syncOrderToFirestore(updated);
+        return updated;
       })
     );
+  };
+
+  const handleRecipientAgree = () => {
+    mutateActiveOrder((o) => {
+      const alreadyLogged = o.history.some(
+        (h) => h.version === o.version && h.title.includes('Accepted by both parties')
+      );
+      return {
+        ...o,
+        mutuallyAccepted: true,
+        lockedVersion: o.version,
+        status: o.deliveredQty > 0 ? 'in_delivery' : 'mutually_accepted',
+        statusLabel:
+          o.deliveredQty > 0
+            ? 'Delivery in progress'
+            : `Version ${o.version} — Accepted by both parties`,
+        nextActionText:
+          o.deliveredQty > 0
+            ? 'Waiting for supplier to confirm the remaining delivery.'
+            : 'Order mutually accepted. Ready for delivery updates.',
+        history: alreadyLogged
+          ? o.history
+          : [
+              ...o.history,
+              {
+                id: 'h-' + Date.now(),
+                version: o.version,
+                title: `Version ${o.version} — Accepted by both parties`,
+                time: 'Just now',
+                immutable: true,
+              },
+            ],
+      };
+    });
 
     setActivities((prev) => [
       {
@@ -504,37 +560,32 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const cleanQty = Math.max(1, Number(proposedQty) || activeOrder.quantity);
     const newTotal = cleanQty * activeOrder.rate;
 
-    setOrders((prev) =>
-      prev.map((o) => {
-        if (o.id !== activeOrder.id) return o;
-        return {
-          ...o,
-          status: 'change_proposed',
-          statusLabel: 'Change proposed',
-          nextActionText: `Review proposed quantity change (${o.quantity} → ${cleanQty} ${o.unit})`,
-          pendingProposal: {
-            id: 'prop-' + Date.now(),
-            proposedBy: o.counterpartyName,
-            field: 'quantity',
-            oldValue: o.quantity,
-            newValue: cleanQty,
-            newTotal,
-            reason: proposalReason.trim() || 'Adjusted quantity before final dispatch.',
-            status: 'pending',
-          },
-          history: [
-            ...o.history,
-            {
-              id: 'h-' + Date.now(),
-              version: o.version,
-              title: `Change proposed: ${o.quantity} → ${cleanQty} ${o.unit}`,
-              time: 'Just now',
-              immutable: false,
-            },
-          ],
-        };
-      })
-    );
+    mutateActiveOrder((o) => ({
+      ...o,
+      status: 'change_proposed',
+      statusLabel: 'Change proposed',
+      nextActionText: `Review proposed quantity change (${o.quantity} → ${cleanQty} ${o.unit})`,
+      pendingProposal: {
+        id: 'prop-' + Date.now(),
+        proposedBy: o.counterpartyName,
+        field: 'quantity',
+        oldValue: o.quantity,
+        newValue: cleanQty,
+        newTotal,
+        reason: proposalReason.trim() || 'Adjusted quantity before final dispatch.',
+        status: 'pending',
+      },
+      history: [
+        ...o.history,
+        {
+          id: 'h-' + Date.now(),
+          version: o.version,
+          title: `Change proposed: ${o.quantity} → ${cleanQty} ${o.unit}`,
+          time: 'Just now',
+          immutable: false,
+        },
+      ],
+    }));
 
     setActivities((prev) => [
       {
@@ -553,63 +604,56 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const handleAcceptProposal = () => {
-    setOrders((prev) =>
-      prev.map((o) => {
-        if (o.id !== activeOrder.id || !o.pendingProposal) return o;
-        const nextVer = o.version + 1;
-        const updatedQty = o.pendingProposal.newValue;
-        const updatedTotal = updatedQty * o.rate;
-        return {
-          ...o,
-          quantity: updatedQty,
-          total: updatedTotal,
-          version: nextVer,
-          lockedVersion: nextVer,
-          mutuallyAccepted: true,
-          status: 'mutually_accepted',
-          statusLabel: `Version ${nextVer} locked`,
-          nextActionText: 'Version 2 locked & mutually accepted.',
-          pendingProposal: null,
-          history: [
-            ...o.history,
-            {
-              id: 'h-' + Date.now(),
-              version: nextVer,
-              title: `Version ${nextVer} locked — Quantity updated to ${updatedQty} ${o.unit}`,
-              time: 'Just now',
-              immutable: true,
-            },
-          ],
-        };
-      })
-    );
+    const nextVer = activeOrder.version + 1;
+    mutateActiveOrder((o) => {
+      if (!o.pendingProposal) return null;
+      const updatedQty = o.pendingProposal.newValue;
+      const updatedTotal = updatedQty * o.rate;
+      return {
+        ...o,
+        quantity: updatedQty,
+        total: updatedTotal,
+        version: nextVer,
+        lockedVersion: nextVer,
+        mutuallyAccepted: true,
+        status: 'mutually_accepted',
+        statusLabel: `Version ${nextVer} locked`,
+        nextActionText: `Version ${nextVer} locked & mutually accepted.`,
+        pendingProposal: null,
+        history: [
+          ...o.history,
+          {
+            id: 'h-' + Date.now(),
+            version: nextVer,
+            title: `Version ${nextVer} locked — Quantity updated to ${updatedQty} ${o.unit}`,
+            time: 'Just now',
+            immutable: true,
+          },
+        ],
+      };
+    });
     setShowCounterBox(false);
-    showToast('Change accepted — Version 2 locked', 'success');
+    showToast(`Change accepted — Version ${nextVer} locked`, 'success');
   };
 
   const handleRejectProposal = () => {
-    setOrders((prev) =>
-      prev.map((o) => {
-        if (o.id !== activeOrder.id) return o;
-        return {
-          ...o,
-          status: 'mutually_accepted',
-          statusLabel: `Version ${o.version} — Accepted by both parties`,
-          nextActionText: `Version ${o.version} remains active. Proposal declined.`,
-          pendingProposal: null,
-          history: [
-            ...o.history,
-            {
-              id: 'h-' + Date.now(),
-              version: o.version,
-              title: `Proposal rejected — Version ${o.version} terms kept`,
-              time: 'Just now',
-              immutable: false,
-            },
-          ],
-        };
-      })
-    );
+    mutateActiveOrder((o) => ({
+      ...o,
+      status: 'mutually_accepted',
+      statusLabel: `Version ${o.version} — Accepted by both parties`,
+      nextActionText: `Version ${o.version} remains active. Proposal declined.`,
+      pendingProposal: null,
+      history: [
+        ...o.history,
+        {
+          id: 'h-' + Date.now(),
+          version: o.version,
+          title: `Proposal rejected — Version ${o.version} terms kept`,
+          time: 'Just now',
+          immutable: false,
+        },
+      ],
+    }));
     setShowCounterBox(false);
     showToast(`Proposal rejected. Version ${activeOrder.version} unchanged.`, 'dark');
   };
@@ -617,37 +661,32 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const handleSendCounterProposal = () => {
     const cleanCounter = Math.max(1, Number(counterQty) || activeOrder.quantity);
     const counterTotal = cleanCounter * activeOrder.rate;
-    setOrders((prev) =>
-      prev.map((o) => {
-        if (o.id !== activeOrder.id) return o;
-        return {
-          ...o,
-          status: 'change_proposed',
-          statusLabel: 'Counter sent',
-          nextActionText: `Counter proposed: ${cleanCounter} ${o.unit} (${formatINR(counterTotal)})`,
-          pendingProposal: {
-            id: 'prop-' + Date.now(),
-            proposedBy: 'Rahul Enterprises (Counter)',
-            field: 'quantity',
-            oldValue: o.quantity,
-            newValue: cleanCounter,
-            newTotal: counterTotal,
-            reason: `Counter offer of ${cleanCounter} ${o.unit} at ${formatINR(o.rate)}/${o.unit.slice(0, -1) || 'unit'}.`,
-            status: 'countered',
-          },
-          history: [
-            ...o.history,
-            {
-              id: 'h-' + Date.now(),
-              version: o.version,
-              title: `Counter proposal sent: ${cleanCounter} ${o.unit}`,
-              time: 'Just now',
-              immutable: false,
-            },
-          ],
-        };
-      })
-    );
+    mutateActiveOrder((o) => ({
+      ...o,
+      status: 'change_proposed',
+      statusLabel: 'Counter sent',
+      nextActionText: `Counter proposed: ${cleanCounter} ${o.unit} (${formatINR(counterTotal)})`,
+      pendingProposal: {
+        id: 'prop-' + Date.now(),
+        proposedBy: 'Rahul Enterprises (Counter)',
+        field: 'quantity',
+        oldValue: o.quantity,
+        newValue: cleanCounter,
+        newTotal: counterTotal,
+        reason: `Counter offer of ${cleanCounter} ${o.unit} at ${formatINR(o.rate)}/${o.unit.slice(0, -1) || 'unit'}.`,
+        status: 'countered',
+      },
+      history: [
+        ...o.history,
+        {
+          id: 'h-' + Date.now(),
+          version: o.version,
+          title: `Counter proposal sent: ${cleanCounter} ${o.unit}`,
+          time: 'Just now',
+          immutable: false,
+        },
+      ],
+    }));
     setShowCounterBox(false);
     showToast(`Counter proposal sent (${cleanCounter} ${activeOrder.unit})`, 'indigo');
   };
@@ -666,44 +705,41 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const handleAddDelivery = (e: React.FormEvent) => {
     e.preventDefault();
     const addQty = Math.max(1, Number(deliveryInputQty) || 0);
-    setOrders((prev) =>
-      prev.map((o) => {
-        if (o.id !== activeOrder.id) return o;
-        const nextDelivered = Math.min(o.quantity, o.deliveredQty + addQty);
-        const nextRemaining = Math.max(0, o.quantity - nextDelivered);
-        const isDone = nextRemaining === 0 && o.paidAmount >= o.total;
-        return {
-          ...o,
-          deliveredQty: nextDelivered,
-          status: isDone ? 'completed' : 'in_delivery',
-          statusLabel: isDone ? 'Completed' : 'Delivery in progress',
-          nextActionText:
-            nextRemaining > 0
-              ? `Waiting for supplier to confirm the remaining ${nextRemaining} ${o.unit}.`
-              : 'All items delivered. Confirm final payment.',
-          deliveries: [
-            {
-              id: 'del-' + Date.now(),
-              qty: addQty,
-              date: 'Today, Just now',
-              note: deliveryInputNote.trim() || `${addQty} ${o.unit} received`,
-              verified: true,
-            },
-            ...o.deliveries,
-          ],
-          history: [
-            ...o.history,
-            {
-              id: 'h-' + Date.now(),
-              version: o.version,
-              title: `Delivery logged: +${addQty} ${o.unit} (${nextDelivered}/${o.quantity} delivered)`,
-              time: 'Just now',
-              immutable: false,
-            },
-          ],
-        };
-      })
-    );
+    mutateActiveOrder((o) => {
+      const nextDelivered = Math.min(o.quantity, o.deliveredQty + addQty);
+      const nextRemaining = Math.max(0, o.quantity - nextDelivered);
+      const isDone = nextRemaining === 0 && o.paidAmount >= o.total;
+      return {
+        ...o,
+        deliveredQty: nextDelivered,
+        status: isDone ? 'completed' : 'in_delivery',
+        statusLabel: isDone ? 'Completed' : 'Delivery in progress',
+        nextActionText:
+          nextRemaining > 0
+            ? `Waiting for supplier to confirm the remaining ${nextRemaining} ${o.unit}.`
+            : 'All items delivered. Confirm final payment.',
+        deliveries: [
+          {
+            id: 'del-' + Date.now(),
+            qty: addQty,
+            date: 'Today, Just now',
+            note: deliveryInputNote.trim() || `${addQty} ${o.unit} received`,
+            verified: true,
+          },
+          ...o.deliveries,
+        ],
+        history: [
+          ...o.history,
+          {
+            id: 'h-' + Date.now(),
+            version: o.version,
+            title: `Delivery logged: +${addQty} ${o.unit} (${nextDelivered}/${o.quantity} delivered)`,
+            time: 'Just now',
+            immutable: false,
+          },
+        ],
+      };
+    });
     setShowDeliverySheet(false);
     showToast(`Logged delivery of ${addQty} ${activeOrder.unit}`, 'success');
   };
@@ -711,30 +747,27 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const handleAddPayment = (e: React.FormEvent) => {
     e.preventDefault();
     const addPay = Math.max(1, Number(paymentInputAmount) || 0);
-    setOrders((prev) =>
-      prev.map((o) => {
-        if (o.id !== activeOrder.id) return o;
-        const nextPaid = Math.min(o.total, o.paidAmount + addPay);
-        const nextRemaining = Math.max(0, o.quantity - o.deliveredQty);
-        const isDone = nextRemaining === 0 && nextPaid >= o.total;
-        return {
-          ...o,
-          paidAmount: nextPaid,
-          status: isDone ? 'completed' : o.status,
-          statusLabel: isDone ? 'Completed' : o.statusLabel,
-          history: [
-            ...o.history,
-            {
-              id: 'h-' + Date.now(),
-              version: o.version,
-              title: `Payment recorded: ${formatINR(addPay)}`,
-              time: 'Just now',
-              immutable: false,
-            },
-          ],
-        };
-      })
-    );
+    mutateActiveOrder((o) => {
+      const nextPaid = Math.min(o.total, o.paidAmount + addPay);
+      const nextRemaining = Math.max(0, o.quantity - o.deliveredQty);
+      const isDone = nextRemaining === 0 && nextPaid >= o.total;
+      return {
+        ...o,
+        paidAmount: nextPaid,
+        status: isDone ? 'completed' : o.status,
+        statusLabel: isDone ? 'Completed' : o.statusLabel,
+        history: [
+          ...o.history,
+          {
+            id: 'h-' + Date.now(),
+            version: o.version,
+            title: `Payment recorded: ${formatINR(addPay)}`,
+            time: 'Just now',
+            immutable: false,
+          },
+        ],
+      };
+    });
     setShowPaymentSheet(false);
     showToast(`Recorded payment of ${formatINR(addPay)}`, 'success');
   };
@@ -742,34 +775,29 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const handleEvidenceUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e?.target?.files?.[0];
     const fileName = file?.name || `Site_Proof_${Math.floor(100 + Math.random() * 900)}.jpg`;
-    setOrders((prev) =>
-      prev.map((o) => {
-        if (o.id !== activeOrder.id) return o;
-        return {
-          ...o,
-          evidence: [
-            {
-              id: 'ev-' + Date.now(),
-              name: fileName,
-              type: isRecipientMode ? 'Supplier Proof' : 'Buyer Attachment',
-              uploadedBy: isRecipientMode ? o.counterpartyName : 'Rahul Enterprises',
-              time: 'Just now',
-            },
-            ...o.evidence,
-          ],
-          history: [
-            ...o.history,
-            {
-              id: 'h-' + Date.now(),
-              version: o.version,
-              title: `Evidence uploaded: ${fileName}`,
-              time: 'Just now',
-              immutable: false,
-            },
-          ],
-        };
-      })
-    );
+    mutateActiveOrder((o) => ({
+      ...o,
+      evidence: [
+        {
+          id: 'ev-' + Date.now(),
+          name: fileName,
+          type: isRecipientMode ? 'Supplier Proof' : 'Buyer Attachment',
+          uploadedBy: isRecipientMode ? o.counterpartyName : 'Rahul Enterprises',
+          time: 'Just now',
+        },
+        ...o.evidence,
+      ],
+      history: [
+        ...o.history,
+        {
+          id: 'h-' + Date.now(),
+          version: o.version,
+          title: `Evidence uploaded: ${fileName}`,
+          time: 'Just now',
+          immutable: false,
+        },
+      ],
+    }));
     showToast(`Uploaded ${fileName}`, 'success');
   };
 
@@ -777,28 +805,23 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
     e.preventDefault();
     if (!questionText.trim()) return;
     const qText = questionText.trim();
-    setOrders((prev) =>
-      prev.map((o) => {
-        if (o.id !== activeOrder.id) return o;
-        return {
-          ...o,
-          questions: [
-            ...o.questions,
-            { id: 'q-' + Date.now(), text: qText, by: o.counterpartyName, time: 'Just now' },
-          ],
-          history: [
-            ...o.history,
-            {
-              id: 'h-' + Date.now(),
-              version: o.version,
-              title: `Question from ${o.counterpartyName}: "${qText}"`,
-              time: 'Just now',
-              immutable: false,
-            },
-          ],
-        };
-      })
-    );
+    mutateActiveOrder((o) => ({
+      ...o,
+      questions: [
+        ...o.questions,
+        { id: 'q-' + Date.now(), text: qText, by: o.counterpartyName, time: 'Just now' },
+      ],
+      history: [
+        ...o.history,
+        {
+          id: 'h-' + Date.now(),
+          version: o.version,
+          title: `Question from ${o.counterpartyName}: "${qText}"`,
+          time: 'Just now',
+          immutable: false,
+        },
+      ],
+    }));
     setQuestionText('');
     setShowQuestionSheet(false);
     showToast('Question sent in shared order thread', 'indigo');
