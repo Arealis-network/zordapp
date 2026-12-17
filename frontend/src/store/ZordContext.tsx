@@ -354,7 +354,7 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
               remote.id,
               `New question from ${remote.counterpartyName} (#${remote.code})`,
               latestQ?.text || 'Tap to view',
-              'question',
+              'change',
               'indigo'
             );
           }
