@@ -4,7 +4,7 @@ import { useZord } from '../../store/ZordContext';
 import { TabId } from '../../types/zord';
 
 export const BottomNav: React.FC = () => {
-  const { activeTab, screen, darkMode, t, goTab, isRecipientMode } = useZord();
+  const { activeTab, screen, darkMode, t, goTab, isRecipientMode, unreadNotifications } = useZord();
 
   if (isRecipientMode) return null;
 
@@ -41,7 +41,14 @@ export const BottomNav: React.FC = () => {
                 : 'text-slate-400 hover:text-slate-700'
             }`}
           >
-            <Icon className="w-5 h-5" />
+            <div className="relative">
+              <Icon className="w-5 h-5" />
+              {item.id === 'activity' && unreadNotifications > 0 && (
+                <span className="absolute -top-1 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center shadow-xs">
+                  {unreadNotifications > 9 ? '9+' : unreadNotifications}
+                </span>
+              )}
+            </div>
             <span className="text-[10px] font-bold mt-1">{item.label}</span>
           </button>
         );

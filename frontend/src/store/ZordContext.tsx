@@ -94,6 +94,7 @@ interface ZordContextValue {
   questionText: string;
   setQuestionText: React.Dispatch<React.SetStateAction<string>>;
   toast: ToastState | null;
+  unreadNotifications: number;
   captureInputRef: React.RefObject<HTMLInputElement | null>;
   galleryInputRef: React.RefObject<HTMLInputElement | null>;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
@@ -249,6 +250,9 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [questionText, setQuestionText] = useState<string>('');
 
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [unreadNotifications, setUnreadNotifications] = useState<number>(0);
+  const prevOrdersRef = useRef<Order[]>(bootstrap.orders);
+  const hasInitialSyncRef = useRef<boolean>(false);
 
   const captureInputRef = useRef<HTMLInputElement | null>(null);
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
@@ -261,9 +265,39 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     saveStoredOrders(orders);
+    prevOrdersRef.current = orders;
   }, [orders]);
 
   useEffect(() => {
+    const notifyBuyer = (
+      orderId: string,
+      title: string,
+      subtitle: string,
+      type: Activity['type'],
+      tone: ToastTone
+    ) => {
+      showToast(title, tone);
+      setUnreadNotifications((n) => n + 1);
+      setActivities((prev) => [
+        {
+          id: 'act-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          orderId,
+          title,
+          subtitle,
+          time: 'Just now',
+          type,
+        },
+        ...prev,
+      ]);
+      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('Zord Update', { body: `${title} — ${subtitle}` });
+        } catch {
+          // Ignore notification errors in restricted contexts
+        }
+      }
+    };
+
     if (bootstrap.initialShareToken) {
       return subscribeToOrderByToken(bootstrap.initialShareToken, (remoteOrder) => {
         setOrders((prev) => {
@@ -283,6 +317,50 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return subscribeToAllOrders((remoteOrders) => {
       if (remoteOrders.length === 0) return;
+
+      const previousSnapshot = prevOrdersRef.current;
+      const shouldNotify = hasInitialSyncRef.current;
+      hasInitialSyncRef.current = true;
+
+      if (shouldNotify) {
+        remoteOrders.forEach((remote) => {
+          const prev = previousSnapshot.find(
+            (o) => o.id === remote.id || o.code.toLowerCase() === remote.code.toLowerCase()
+          );
+          if (!prev) return;
+
+          if (
+            remote.pendingProposal?.status === 'pending' &&
+            remote.pendingProposal.id !== prev.pendingProposal?.id
+          ) {
+            notifyBuyer(
+              remote.id,
+              `${remote.counterpartyName} proposed ${remote.pendingProposal.newValue} ${remote.unit} (#${remote.code})`,
+              `Updated total ${formatINR(remote.pendingProposal.newTotal)}`,
+              'change',
+              'indigo'
+            );
+          } else if (remote.mutuallyAccepted && !prev.mutuallyAccepted) {
+            notifyBuyer(
+              remote.id,
+              `${remote.counterpartyName} accepted #${remote.code}`,
+              `Version ${remote.version} locked as shared record`,
+              'accept',
+              'success'
+            );
+          } else if (remote.questions.length > prev.questions.length) {
+            const latestQ = remote.questions[remote.questions.length - 1];
+            notifyBuyer(
+              remote.id,
+              `New question from ${remote.counterpartyName} (#${remote.code})`,
+              latestQ?.text || 'Tap to view',
+              'question',
+              'indigo'
+            );
+          }
+        });
+      }
+
       setOrders((prev) => {
         const merged = [...prev];
         remoteOrders.forEach((remote) => {
@@ -315,6 +393,9 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
   ].includes(screen);
 
   const goTab = (tabName: TabId) => {
+    if (tabName === 'activity') {
+      setUnreadNotifications(0);
+    }
     setActiveTab(tabName);
     setScreen(tabName);
   };
@@ -912,6 +993,7 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
         questionText,
         setQuestionText,
         toast,
+        unreadNotifications,
         captureInputRef,
         galleryInputRef,
         fileInputRef,

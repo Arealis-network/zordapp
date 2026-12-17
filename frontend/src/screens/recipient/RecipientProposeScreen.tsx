@@ -1,5 +1,5 @@
-import React from 'react';
-import { ChevronLeft, Send } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { CheckCircle2, ChevronLeft, Send } from 'lucide-react';
 import { useZord } from '../../store/ZordContext';
 import { formatINR } from '../../utils/formatters';
 
@@ -16,7 +16,25 @@ export const RecipientProposeScreen: React.FC = () => {
     handleSubmitProposal,
   } = useZord();
 
+  const [justSent, setJustSent] = useState(false);
   const previewTotal = Math.max(1, Number(proposedQty) || 0) * activeOrder.rate;
+
+  useEffect(() => {
+    if (!justSent) return;
+    const timer = setTimeout(() => {
+      setScreen('recipient_order');
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [justSent, setScreen]);
+
+  const onSubmit = (e: React.FormEvent) => {
+    if (justSent) {
+      e.preventDefault();
+      return;
+    }
+    handleSubmitProposal(e);
+    setJustSent(true);
+  };
 
   return (
     <div className="px-5 pt-4 pb-12 space-y-5 animate-fadeIn">
@@ -44,7 +62,7 @@ export const RecipientProposeScreen: React.FC = () => {
         </p>
       </div>
 
-      <form onSubmit={handleSubmitProposal} className="space-y-4">
+      <form onSubmit={onSubmit} className="space-y-4">
         <div
           className={`rounded-3xl p-5 border space-y-4 ${
             darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
@@ -106,10 +124,24 @@ export const RecipientProposeScreen: React.FC = () => {
 
         <button
           type="submit"
-          className="w-full py-4 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-[15px] shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]"
+          disabled={justSent}
+          className={`w-full py-4 px-5 rounded-2xl text-white font-semibold text-[15px] shadow-md flex items-center justify-center gap-2 transition-all duration-300 ${
+            justSent
+              ? 'bg-emerald-600 shadow-emerald-600/25 scale-[1.01]'
+              : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-600/20 active:scale-[0.98]'
+          }`}
         >
-          <Send className="w-4 h-4" />
-          <span>Send change proposal</span>
+          {justSent ? (
+            <>
+              <CheckCircle2 className="w-5 h-5 animate-bounce" />
+              <span>Proposal sent!</span>
+            </>
+          ) : (
+            <>
+              <Send className="w-4 h-4" />
+              <span>Send change proposal</span>
+            </>
+          )}
         </button>
       </form>
     </div>
