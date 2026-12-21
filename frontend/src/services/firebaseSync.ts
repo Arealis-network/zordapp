@@ -1,29 +1,34 @@
-import { initializeApp } from 'firebase/app';
-import {
-  collection,
-  doc,
-  getFirestore,
-  onSnapshot,
-  setDoc,
-  type Unsubscribe,
-} from 'firebase/firestore';
 import { Order } from '../types/zord';
 
-const firebaseConfig = {
-  apiKey: 'AIzaSyCwXvm0GfGPUyoSga5pke0IlaCq-tgo4zM',
-  authDomain: 'zord-prototype.firebaseapp.com',
-  projectId: 'zord-prototype',
-  storageBucket: 'zord-prototype.firebasestorage.app',
-  messagingSenderId: '191075155630',
-  appId: '1:191075155630:web:0b23cbe4a4d4084069373f',
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const ORDERS_COLLECTION = 'orders';
+/*
+ * Firebase setup & config commented out — pending backend microservice & real database integration.
+ *
+ * import { initializeApp } from 'firebase/app';
+ * import {
+ *   collection,
+ *   doc,
+ *   getFirestore,
+ *   onSnapshot,
+ *   setDoc,
+ *   type Unsubscribe,
+ * } from 'firebase/firestore';
+ *
+ * const firebaseConfig = {
+ *   apiKey: 'AIzaSyCwXvm0GfGPUyoSga5pke0IlaCq-tgo4zM',
+ *   authDomain: 'zord-prototype.firebaseapp.com',
+ *   projectId: 'zord-prototype',
+ *   storageBucket: 'zord-prototype.firebasestorage.app',
+ *   messagingSenderId: '191075155630',
+ *   appId: '1:191075155630:web:0b23cbe4a4d4084069373f',
+ * };
+ *
+ * const app = initializeApp(firebaseConfig);
+ * const db = getFirestore(app);
+ * const ORDERS_COLLECTION = 'orders';
+ */
 
 /**
- * Derive a stable Firestore document ID from an order's share token or code.
+ * Derive a stable document/API key from an order's share token or code.
  */
 export const getOrderDocKey = (order: Pick<Order, 'code' | 'shareLink'>): string => {
   try {
@@ -39,56 +44,64 @@ export const getOrderDocKey = (order: Pick<Order, 'code' | 'shareLink'>): string
 };
 
 /**
- * Persist an order to Cloud Firestore so buyer & counterparty devices stay in sync.
+ * No-op stub while Firebase is commented out.
+ * TODO: Replace with backend microservice API call (e.g. apiClient).
  */
-export const syncOrderToFirestore = async (order: Order, explicitKey?: string): Promise<void> => {
-  try {
-    const key = (explicitKey || getOrderDocKey(order)).toLowerCase();
-    const cleanOrder = JSON.parse(JSON.stringify(order)) as Order;
-    await setDoc(doc(db, ORDERS_COLLECTION, key), cleanOrder, { merge: true });
-  } catch (err) {
-    console.warn('Firestore sync failed:', err);
-  }
+export const syncOrderToFirestore = async (_order: Order, _explicitKey?: string): Promise<void> => {
+  // Firebase sync disabled:
+  // try {
+  //   const key = (explicitKey || getOrderDocKey(order)).toLowerCase();
+  //   const cleanOrder = JSON.parse(JSON.stringify(order)) as Order;
+  //   await setDoc(doc(db, ORDERS_COLLECTION, key), cleanOrder, { merge: true });
+  // } catch (err) {
+  //   console.warn('Firestore sync failed:', err);
+  // }
 };
 
 /**
- * Subscribe to a single shared order by its `?r=:token` key (counterparty device).
+ * No-op stub while Firebase is commented out.
+ * TODO: Replace with backend microservice subscription / polling.
  */
 export const subscribeToOrderByToken = (
-  token: string,
-  onUpdate: (order: Order) => void
-): Unsubscribe => {
-  const key = token.toLowerCase();
-  return onSnapshot(
-    doc(db, ORDERS_COLLECTION, key),
-    (snapshot) => {
-      if (!snapshot.exists()) return;
-      onUpdate(snapshot.data() as Order);
-    },
-    (err) => {
-      console.warn('Firestore order subscription error:', err);
-    }
-  );
+  _token: string,
+  _onUpdate: (order: Order) => void
+): (() => void) => {
+  // Firebase subscription disabled:
+  // const key = token.toLowerCase();
+  // return onSnapshot(
+  //   doc(db, ORDERS_COLLECTION, key),
+  //   (snapshot) => {
+  //     if (!snapshot.exists()) return;
+  //     onUpdate(snapshot.data() as Order);
+  //   },
+  //   (err) => {
+  //     console.warn('Firestore order subscription error:', err);
+  //   }
+  // );
+  return () => {};
 };
 
 /**
- * Subscribe to all orders in Firestore (buyer device).
+ * No-op stub while Firebase is commented out.
+ * TODO: Replace with backend microservice fetch / stream.
  */
-export const subscribeToAllOrders = (onUpdate: (orders: Order[]) => void): Unsubscribe => {
-  return onSnapshot(
-    collection(db, ORDERS_COLLECTION),
-    (snapshot) => {
-      const remoteOrders: Order[] = [];
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data() as Order;
-        if (data && data.id && data.code) {
-          remoteOrders.push(data);
-        }
-      });
-      onUpdate(remoteOrders);
-    },
-    (err) => {
-      console.warn('Firestore collection subscription error:', err);
-    }
-  );
+export const subscribeToAllOrders = (_onUpdate: (orders: Order[]) => void): (() => void) => {
+  // Firebase subscription disabled:
+  // return onSnapshot(
+  //   collection(db, ORDERS_COLLECTION),
+  //   (snapshot) => {
+  //     const remoteOrders: Order[] = [];
+  //     snapshot.forEach((docSnap) => {
+  //       const data = docSnap.data() as Order;
+  //       if (data && data.id && data.code) {
+  //         remoteOrders.push(data);
+  //       }
+  //     });
+  //     onUpdate(remoteOrders);
+  //   },
+  //   (err) => {
+  //     console.warn('Firestore collection subscription error:', err);
+  //   }
+  // );
+  return () => {};
 };
