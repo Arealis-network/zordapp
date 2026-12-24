@@ -2,6 +2,7 @@ import React from 'react';
 import { Phone, Plus } from 'lucide-react';
 import {
   ScreenHeader,
+  primaryBtn,
   primaryText,
   secondaryText,
   subtleSurface,
@@ -21,24 +22,23 @@ export const RelationshipScreen: React.FC = () => {
   );
 
   return (
-    <div className="px-5 pt-4 pb-28 space-y-5 animate-fadeIn">
+    <div className="px-5 pt-4 pb-10 space-y-5 animate-fadeIn">
       <ScreenHeader
         darkMode={darkMode}
         onBack={() => goTab('people')}
+        backLabel="Back"
         rightSlot={
-          <span className={`text-xs font-semibold ${secondaryText(darkMode)}`}>
-            {t.sharedHistory}
-          </span>
+          <span className={`text-xs font-bold ${secondaryText(darkMode)}`}>{t.sharedHistory}</span>
         }
       />
 
-      <div className={`${surfaceCard(darkMode)} p-5 space-y-4`}>
+      <div className={`${surfaceCard(darkMode)} p-4 space-y-4`}>
         <div className="flex items-center gap-3.5">
-          <div className="w-14 h-14 rounded-2xl bg-[#5B5CE2] text-white font-extrabold text-lg flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-lg bg-[#282D86] text-white font-extrabold text-base flex items-center justify-center shrink-0">
             {cp.name.slice(0, 2).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <h1 className={`text-xl font-bold truncate ${primaryText(darkMode)}`}>{cp.name}</h1>
+            <h1 className={`text-xl font-extrabold truncate ${primaryText(darkMode)}`}>{cp.name}</h1>
             <p className={`text-xs truncate ${secondaryText(darkMode)}`}>
               {cp.contactPerson} · {cp.city}
             </p>
@@ -53,20 +53,20 @@ export const RelationshipScreen: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 pt-1">
-          <div className={`rounded-2xl p-3 border ${subtleSurface(darkMode)}`}>
-            <p className={`text-[11px] ${secondaryText(darkMode)}`}>{t.yourActiveOrders}</p>
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className={`rounded-lg p-3 border ${subtleSurface(darkMode)}`}>
+            <p className={`text-[11px] font-semibold ${secondaryText(darkMode)}`}>
+              {t.yourActiveOrders}
+            </p>
             <p className={`text-lg font-extrabold tabular-nums mt-0.5 ${primaryText(darkMode)}`}>
               {cpOrders.length}
             </p>
           </div>
-          <div className={`rounded-2xl p-3 border ${subtleSurface(darkMode)}`}>
-            <p className={`text-[11px] ${secondaryText(darkMode)}`}>{t.pendingDelivery}</p>
-            <p
-              className={`text-lg font-extrabold tabular-nums mt-0.5 ${
-                darkMode ? 'text-amber-300' : 'text-amber-600'
-              }`}
-            >
+          <div className={`rounded-lg p-3 border ${subtleSurface(darkMode)}`}>
+            <p className={`text-[11px] font-semibold ${secondaryText(darkMode)}`}>
+              {t.pendingDelivery}
+            </p>
+            <p className="text-lg font-extrabold tabular-nums mt-0.5 text-[#A8281A] dark:text-[#E87C6E]">
               {totalPendingQty} {activeOrder.unit}
             </p>
           </div>
@@ -74,18 +74,18 @@ export const RelationshipScreen: React.FC = () => {
 
         <div
           className={`pt-3 border-t space-y-2 text-xs ${
-            darkMode ? 'border-[#232D42]' : 'border-[#EEF1F7]'
+            darkMode ? 'border-[#2A2F3F]' : 'border-[#D9DCE6]'
           }`}
         >
           <div className="flex justify-between gap-2">
             <span className={secondaryText(darkMode)}>{t.previousAcceptedTerms}</span>
-            <span className={`font-semibold text-right ${primaryText(darkMode)}`}>
+            <span className={`font-bold text-right ${primaryText(darkMode)}`}>
               {cp.defaultPaymentTerms}
             </span>
           </div>
           <div className="flex justify-between gap-2">
             <span className={secondaryText(darkMode)}>{t.standardRate}</span>
-            <span className={`font-semibold text-right ${primaryText(darkMode)}`}>
+            <span className={`font-bold text-right ${primaryText(darkMode)}`}>
               {cp.standardRateNote}
             </span>
           </div>
@@ -95,31 +95,30 @@ export const RelationshipScreen: React.FC = () => {
       <button
         type="button"
         onClick={() => startNewOrder(cp.id)}
-        className="w-full py-4 px-5 rounded-2xl bg-[#5B5CE2] hover:bg-[#4B4CD4] text-white font-semibold text-[15px] shadow-sm shadow-[#5B5CE2]/20 flex items-center justify-center gap-2 transition active:scale-[0.98]"
+        className={`w-full py-3.5 px-5 text-[14px] flex items-center justify-center gap-2 ${primaryBtn()}`}
       >
-        <Plus className="w-5 h-5 stroke-[2.4]" />
+        <Plus className="w-4 h-4 stroke-[2.5]" />
         <span>{t.createAnotherOrder}</span>
       </button>
 
       <div className={`${surfaceCard(darkMode)} p-4 space-y-3`}>
-        <h3 className={`text-sm font-bold ${primaryText(darkMode)}`}>
+        <h3 className={`text-sm font-extrabold ${primaryText(darkMode)}`}>
           {t.previousCompletedOrders}
         </h3>
-        <div className="space-y-2.5">
+        <div
+          className={`divide-y ${
+            darkMode ? 'divide-[#2A2F3F]' : 'divide-[#D9DCE6]'
+          }`}
+        >
           {cp.completedOrders.map((past) => (
-            <div
-              key={past.id}
-              className={`p-3 rounded-xl border flex items-center justify-between text-xs ${subtleSurface(
-                darkMode
-              )}`}
-            >
+            <div key={past.id} className="py-2.5 flex items-center justify-between text-xs">
               <div>
-                <p className={`font-bold ${primaryText(darkMode)}`}>
+                <p className={`font-extrabold ${primaryText(darkMode)}`}>
                   {past.quantity} {past.product} · #{past.code}
                 </p>
                 <p className={`text-[11px] mt-0.5 ${secondaryText(darkMode)}`}>{past.date}</p>
               </div>
-              <span className="font-extrabold tabular-nums text-emerald-500">
+              <span className="font-extrabold tabular-nums text-[#1E6B45] dark:text-emerald-300">
                 {formatINR(past.total)}
               </span>
             </div>

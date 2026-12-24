@@ -8,7 +8,15 @@ import {
   MessageSquare,
   Upload,
 } from 'lucide-react';
-import { ScreenHeader, primaryText, secondaryText, surfaceCard } from '../components/ui/Primitives';
+import {
+  ScreenHeader,
+  primaryBtn,
+  primaryText,
+  secondaryBtn,
+  secondaryText,
+  subtleSurface,
+  surfaceCard,
+} from '../components/ui/Primitives';
 import { useZord } from '../store/ZordContext';
 
 export const CreateOrderScreen: React.FC = () => {
@@ -58,17 +66,20 @@ export const CreateOrderScreen: React.FC = () => {
   };
 
   return (
-    <div className="px-5 pt-4 pb-28 space-y-5 animate-fadeIn">
+    <div className="px-5 pt-4 pb-10 space-y-5 animate-fadeIn">
       <ScreenHeader
         darkMode={darkMode}
         onBack={() => goTab('home')}
+        backLabel="Back"
         rightSlot={
-          <span className={`text-xs font-semibold ${secondaryText(darkMode)}`}>{t.step1of3}</span>
+          <span className="text-[13px] font-extrabold text-[#A8281A] dark:text-[#E87C6E]">
+            {t.step1of3}
+          </span>
         }
       />
 
       <div className="space-y-1">
-        <h1 className={`text-2xl font-bold tracking-tight ${primaryText(darkMode)}`}>
+        <h1 className={`text-[26px] leading-[1.16] font-extrabold tracking-[-0.025em] ${primaryText(darkMode)}`}>
           {t.whatAreWeWorkingOn}
         </h1>
         <p className={`text-xs leading-relaxed ${secondaryText(darkMode)}`}>{t.createSubtitle}</p>
@@ -76,22 +87,13 @@ export const CreateOrderScreen: React.FC = () => {
 
       {/* Counterparty Selector */}
       <div className={`${surfaceCard(darkMode)} px-3.5 py-2.5 flex items-center justify-between gap-2`}>
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div
-            className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${
-              darkMode ? 'bg-[#5B5CE2]/20 text-[#A5A6F6]' : 'bg-[#EEF0FF] text-[#5B5CE2]'
-            }`}
-          >
-            {draftOrder.counterpartyName.slice(0, 2).toUpperCase()}
-          </div>
-          <div className="truncate">
-            <p className={`text-[10px] font-medium leading-none ${secondaryText(darkMode)}`}>
-              {t.counterparty}
-            </p>
-            <p className={`text-sm font-bold truncate mt-1 ${primaryText(darkMode)}`}>
-              {draftOrder.counterpartyName}
-            </p>
-          </div>
+        <div className="min-w-0">
+          <p className={`text-[11px] font-semibold leading-none ${secondaryText(darkMode)}`}>
+            {t.counterparty}
+          </p>
+          <p className={`text-sm font-extrabold truncate mt-1 ${primaryText(darkMode)}`}>
+            {draftOrder.counterpartyName}
+          </p>
         </div>
         <select
           aria-label={t.counterparty}
@@ -107,10 +109,10 @@ export const CreateOrderScreen: React.FC = () => {
               }));
             }
           }}
-          className={`text-xs font-semibold px-3 py-2 rounded-xl border focus:outline-none focus:ring-2 focus:ring-[#5B5CE2] shrink-0 ${
+          className={`text-xs font-bold px-3 py-1.5 rounded-lg border focus:outline-none focus:ring-2 focus:ring-[#282D86] shrink-0 ${
             darkMode
-              ? 'text-[#A5A6F6] bg-[#1C263B] border-[#2B3752]'
-              : 'text-[#5B5CE2] bg-[#EEF0FF] border-[#DCE0FE]'
+              ? 'text-[#9BA1F7] bg-[#1E2233] border-[#2E344D]'
+              : 'text-[#282D86] bg-[#ECEEFF] border-[#DCE0F9]'
           }`}
         >
           {counterparties.map((cp) => (
@@ -164,35 +166,33 @@ export const CreateOrderScreen: React.FC = () => {
               fileInputRef.current.click();
             }
           }}
-          className={`w-full rounded-3xl p-5 border-2 border-dashed text-center transition active:scale-[0.99] flex flex-col items-center justify-center gap-2.5 overflow-hidden ${
+          className={`w-full rounded-lg p-5 border text-center transition active:scale-[0.99] flex flex-col items-center justify-center gap-2.5 overflow-hidden ${
             genieAttachAnim ? 'animate-genieEmerge' : ''
           } ${
             draftOrder.sourcePreviewTitle
-              ? darkMode
-                ? 'bg-[#5B5CE2]/15 border-[#7576F0]'
-                : 'bg-[#EEF0FF]/70 border-[#5B5CE2]'
+              ? subtleSurface(darkMode)
               : darkMode
-              ? 'bg-[#151D2E] hover:bg-[#1A2438] border-[#2A3650] hover:border-[#7576F0]'
-              : 'bg-white hover:bg-[#EEF0FF]/35 border-[#D4D9E8] hover:border-[#5B5CE2]'
+              ? 'bg-[#161922] hover:bg-[#1D212D] border-dashed border-[#333A52]'
+              : 'bg-[#ECEEFF]/45 hover:bg-[#ECEEFF]/80 border-dashed border-[#282D86]/50'
           }`}
         >
-          <div className="w-12 h-12 rounded-2xl bg-[#5B5CE2] text-white flex items-center justify-center shadow-sm shadow-[#5B5CE2]/25">
-            <Upload className="w-6 h-6" />
+          <div className="w-10 h-10 rounded-lg bg-[#282D86] text-white flex items-center justify-center">
+            <Upload className="w-5 h-5" />
           </div>
 
           {draftOrder.sourcePreviewTitle ? (
             <div className="space-y-1.5 w-full">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#1E6B45]/15 text-[#1E6B45] dark:text-emerald-300 text-[11px] font-bold">
                 <CheckCircle2 className="w-3 h-3" />
                 <span>{t.attached}</span>
               </div>
-              <p className={`text-sm font-bold truncate px-2 ${primaryText(darkMode)}`}>
+              <p className={`text-sm font-extrabold truncate px-2 ${primaryText(darkMode)}`}>
                 {draftOrder.sourcePreviewTitle}
               </p>
               <div className="flex items-center justify-center gap-4 pt-0.5">
                 <span
-                  className={`text-xs font-semibold underline ${
-                    darkMode ? 'text-[#8B8CF8]' : 'text-[#5B5CE2]'
+                  className={`text-xs font-bold underline ${
+                    darkMode ? 'text-[#9BA1F7]' : 'text-[#282D86]'
                   }`}
                 >
                   {t.replaceFile}
@@ -207,7 +207,7 @@ export const CreateOrderScreen: React.FC = () => {
                       clearAttachedFile(e as unknown as React.MouseEvent);
                     }
                   }}
-                  className={`text-xs font-semibold hover:text-rose-500 underline ${secondaryText(darkMode)}`}
+                  className="text-xs font-bold text-[#A8281A] dark:text-[#E87C6E] underline"
                 >
                   {t.remove}
                 </span>
@@ -215,7 +215,7 @@ export const CreateOrderScreen: React.FC = () => {
             </div>
           ) : (
             <div className="space-y-1">
-              <p className={`text-[15px] font-bold tracking-tight ${primaryText(darkMode)}`}>
+              <p className={`text-[15px] font-extrabold tracking-tight ${primaryText(darkMode)}`}>
                 {t.uploadAnything}
               </p>
               <p className={`text-xs ${secondaryText(darkMode)}`}>{t.uploadHint}</p>
@@ -224,7 +224,7 @@ export const CreateOrderScreen: React.FC = () => {
         </button>
 
         {/* Source Picker Row */}
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-3 gap-2">
           {[
             { label: t.capture, icon: Camera, ref: captureInputRef },
             { label: t.gallery, icon: ImageIcon, ref: galleryInputRef },
@@ -241,15 +241,11 @@ export const CreateOrderScreen: React.FC = () => {
                     item.ref.current.click();
                   }
                 }}
-                className={`py-3 px-2 rounded-2xl border font-semibold text-xs flex items-center justify-center gap-1.5 transition active:scale-95 whitespace-nowrap ${
+                className={`py-2.5 px-2 text-xs flex items-center justify-center gap-1.5 whitespace-nowrap ${secondaryBtn(
                   darkMode
-                    ? 'bg-[#151D2E] hover:bg-[#1C263B] border-[#232D42] text-[#F1F5F9]'
-                    : 'bg-white hover:bg-[#F8F9FC] border-[#E6E9F2] text-[#172033]'
-                }`}
+                )}`}
               >
-                <Icon
-                  className={`w-4 h-4 shrink-0 ${darkMode ? 'text-[#8B8CF8]' : 'text-[#5B5CE2]'}`}
-                />
+                <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span>{item.label}</span>
               </button>
             );
@@ -259,22 +255,22 @@ export const CreateOrderScreen: React.FC = () => {
 
       {/* Clear Visual Divider */}
       <div className="flex items-center gap-3">
-        <div className={`h-px flex-1 ${darkMode ? 'bg-[#232D42]' : 'bg-[#E6E9F2]'}`} />
+        <div className={`h-px flex-1 ${darkMode ? 'bg-[#2A2F3F]' : 'bg-[#D9DCE6]'}`} />
         <label
           htmlFor="two-line-order-input"
-          className={`text-[11px] font-semibold ${secondaryText(darkMode)}`}
+          className={`text-[11px] font-bold ${secondaryText(darkMode)}`}
         >
           {t.quickOrderNoteLabel}
         </label>
-        <div className={`h-px flex-1 ${darkMode ? 'bg-[#232D42]' : 'bg-[#E6E9F2]'}`} />
+        <div className={`h-px flex-1 ${darkMode ? 'bg-[#2A2F3F]' : 'bg-[#D9DCE6]'}`} />
       </div>
 
       {/* Quick Text Entry */}
       <div
-        className={`rounded-2xl border focus-within:border-[#5B5CE2] focus-within:ring-2 focus-within:ring-[#5B5CE2]/15 px-3.5 py-3 flex items-start gap-2.5 transition ${
+        className={`rounded-lg border focus-within:border-[#282D86] px-3.5 py-3 flex items-start gap-2.5 transition ${
           darkMode
-            ? 'bg-[#151D2E] border-[#232D42] text-[#F1F5F9]'
-            : 'bg-white border-[#E6E9F2] text-[#172033]'
+            ? 'bg-[#161922] border-[#2A2F3F] text-[#F2F3F7]'
+            : 'bg-white border-[#D9DCE6] text-[#171A2B]'
         }`}
       >
         <MessageSquare className={`w-4 h-4 shrink-0 mt-1 ${secondaryText(darkMode)}`} />
@@ -296,7 +292,9 @@ export const CreateOrderScreen: React.FC = () => {
             }
           }}
           placeholder={t.quickOrderPlaceholder}
-          className={`w-full bg-transparent text-sm leading-5 font-medium placeholder:text-slate-400/75 focus:outline-none resize-none ${primaryText(darkMode)}`}
+          className={`w-full bg-transparent text-sm leading-5 font-medium placeholder:text-slate-400/75 focus:outline-none resize-none ${primaryText(
+            darkMode
+          )}`}
         />
       </div>
 
@@ -304,7 +302,7 @@ export const CreateOrderScreen: React.FC = () => {
       <button
         type="button"
         onClick={handleContinueToReview}
-        className="w-full py-4 px-5 rounded-2xl bg-[#5B5CE2] hover:bg-[#4B4CD4] text-white font-semibold text-[15px] shadow-sm shadow-[#5B5CE2]/20 flex items-center justify-center gap-2 transition active:scale-[0.98]"
+        className={`w-full py-3.5 px-5 text-[14px] flex items-center justify-center gap-2 ${primaryBtn()}`}
       >
         <span>{t.continueBtn}</span>
         <ArrowRight className="w-4 h-4" />

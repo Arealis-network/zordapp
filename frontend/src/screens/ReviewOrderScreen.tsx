@@ -3,8 +3,11 @@ import { Check, Edit3, Lock } from 'lucide-react';
 import {
   ConfirmDialog,
   ScreenHeader,
+  primaryBtn,
   primaryText,
+  secondaryBtn,
   secondaryText,
+  subtleSurface,
 } from '../components/ui/Primitives';
 import { useZord } from '../store/ZordContext';
 import { DraftOrder } from '../types/zord';
@@ -62,41 +65,43 @@ export const ReviewOrderScreen: React.FC = () => {
   ];
 
   return (
-    <div className="px-5 pt-4 pb-28 space-y-5 animate-fadeIn">
+    <div className="px-5 pt-4 pb-10 space-y-5 animate-fadeIn">
       <ScreenHeader
         darkMode={darkMode}
         onBack={() => setScreen('create')}
+        backLabel="Back"
         rightSlot={
-          <span className={`text-xs font-semibold ${secondaryText(darkMode)}`}>{t.step2of3}</span>
+          <span className="text-[13px] font-extrabold text-[#A8281A] dark:text-[#E87C6E]">
+            {t.step2of3}
+          </span>
         }
       />
 
-      <div className="space-y-1">
-        <p
-          className={`text-xs font-bold uppercase tracking-wider ${
-            darkMode ? 'text-[#8B8CF8]' : 'text-[#5B5CE2]'
-          }`}
-        >
-          {t.orderWith} {draftOrder.counterpartyName}
-        </p>
-        <h1 className={`text-2xl font-bold tracking-tight ${primaryText(darkMode)}`}>
+      <div className="space-y-1.5">
+        <h1 className={`text-[26px] leading-[1.16] font-extrabold tracking-[-0.025em] ${primaryText(darkMode)}`}>
           {t.doesEverythingLookRight}
         </h1>
         <p className={`text-xs ${secondaryText(darkMode)}`}>{t.tapRowToTweak}</p>
       </div>
 
+      {/* Lavender Context Strip */}
+      <div className={`rounded-lg px-4 py-3 border ${subtleSurface(darkMode)}`}>
+        <p className={`text-xs font-bold ${primaryText(darkMode)}`}>
+          {t.orderWith}: {draftOrder.counterpartyName}
+        </p>
+      </div>
+
+      {/* Ledger Table */}
       <div
-        className={`rounded-3xl border divide-y overflow-hidden ${
-          darkMode
-            ? 'bg-[#151D2E] border-[#232D42] divide-[#232D42]'
-            : 'bg-white border-[#E6E9F2] divide-[#EEF1F7] shadow-[0_1px_2px_rgba(23,32,51,0.03)]'
+        className={`divide-y ${
+          darkMode ? 'divide-[#2A2F3F]' : 'divide-[#D9DCE6]'
         }`}
       >
         {fields.map((f) => {
           const isEditing = editingField === f.key;
           return (
-            <div key={f.key} className="px-4 py-3.5 flex items-center justify-between gap-3">
-              <span className={`text-xs font-medium shrink-0 ${secondaryText(darkMode)}`}>
+            <div key={f.key} className="py-3 flex items-center justify-between gap-3">
+              <span className={`text-[13px] font-medium shrink-0 ${secondaryText(darkMode)}`}>
                 {f.label}
               </span>
 
@@ -115,15 +120,15 @@ export const ReviewOrderScreen: React.FC = () => {
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') setEditingField(null);
                     }}
-                    className={`w-40 px-2.5 py-1.5 text-sm font-bold text-right border-2 border-[#5B5CE2] rounded-xl focus:outline-none ${
-                      darkMode ? 'bg-[#1C263B] text-white' : 'bg-[#EEF0FF]/40 text-[#172033]'
+                    className={`w-40 px-2.5 py-1 text-sm font-bold text-right border-2 border-[#282D86] rounded-md focus:outline-none ${
+                      darkMode ? 'bg-[#1E2233] text-white' : 'bg-[#ECEEFF]/50 text-[#171A2B]'
                     }`}
                   />
                   <button
                     type="button"
                     onClick={() => setEditingField(null)}
                     aria-label={t.done}
-                    className="p-2 rounded-xl bg-[#5B5CE2] text-white hover:bg-[#4B4CD4] transition"
+                    className="p-1.5 rounded-md bg-[#282D86] text-white hover:bg-[#1F236B] transition"
                   >
                     <Check className="w-3.5 h-3.5" />
                   </button>
@@ -132,52 +137,44 @@ export const ReviewOrderScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setEditingField(f.key)}
-                  className={`flex items-center gap-2 text-right group rounded-xl px-2.5 py-1.5 -mr-2 transition ${
-                    darkMode ? 'hover:bg-[#1C263B]' : 'hover:bg-[#F8F9FC]'
-                  }`}
+                  className="flex items-center gap-2 text-right group"
                 >
-                  <span className={`text-sm font-bold tabular-nums ${primaryText(darkMode)}`}>
+                  <span className={`text-[14px] font-extrabold tabular-nums ${primaryText(darkMode)}`}>
                     {f.prefix || ''}
                     {f.value}
                     {f.suffix ? ` ${f.suffix}` : ''}
                   </span>
-                  <Edit3 className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#5B5CE2] transition-colors" />
+                  <Edit3 className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#282D86] transition-colors" />
                 </button>
               )}
             </div>
           );
         })}
 
+        {/* Bold Total Row with dark ink bottom rule */}
         <div
-          className={`px-4 py-4 flex items-center justify-between ${
-            darkMode ? 'bg-[#5B5CE2]/15' : 'bg-[#EEF0FF]/70'
+          className={`py-3.5 flex items-center justify-between border-b-2 ${
+            darkMode ? 'border-[#F2F3F7]' : 'border-[#171A2B]'
           }`}
         >
-          <span
-            className={`text-sm font-bold ${
-              darkMode ? 'text-[#E0E2FE]' : 'text-[#172033]'
-            }`}
-          >
+          <span className={`text-[14px] font-extrabold ${primaryText(darkMode)}`}>
             {t.totalOrderValue}
           </span>
-          <span
-            className={`text-xl font-extrabold tabular-nums ${
-              darkMode ? 'text-[#A5A6F6]' : 'text-[#5B5CE2]'
-            }`}
-          >
+          <span className={`text-[20px] font-extrabold tabular-nums ${primaryText(darkMode)}`}>
             {formatINR(computedTotal)}
           </span>
         </div>
       </div>
 
-      <div className="space-y-2.5 pt-1">
+      {/* Primary & Secondary CTAs */}
+      <div className="space-y-2.5 pt-2">
         <button
           type="button"
           onClick={() => {
             setEditingField(null);
             setShowLockConfirm(true);
           }}
-          className="w-full py-4 px-5 rounded-2xl bg-[#5B5CE2] hover:bg-[#4B4CD4] text-white font-semibold text-[15px] shadow-sm shadow-[#5B5CE2]/20 flex items-center justify-center gap-2 transition active:scale-[0.98]"
+          className={`w-full py-3.5 px-5 text-[14px] flex items-center justify-center gap-2 ${primaryBtn()}`}
         >
           <Lock className="w-4 h-4" />
           <span>{t.confirmAndLockBtn}</span>
@@ -186,13 +183,10 @@ export const ReviewOrderScreen: React.FC = () => {
         <button
           type="button"
           onClick={() => setEditingField('quantity')}
-          className={`w-full py-3 px-4 rounded-2xl border font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] ${
+          className={`w-full py-3.5 px-4 text-[14px] flex items-center justify-center gap-2 ${secondaryBtn(
             darkMode
-              ? 'bg-[#151D2E] hover:bg-[#1C263B] text-[#F1F5F9] border-[#232D42]'
-              : 'bg-white hover:bg-[#F8F9FC] text-[#172033] border-[#E6E9F2]'
-          }`}
+          )}`}
         >
-          <Edit3 className="w-4 h-4" />
           <span>{t.makeChangesBtn}</span>
         </button>
       </div>

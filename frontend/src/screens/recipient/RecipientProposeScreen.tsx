@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Lock, Send } from 'lucide-react';
 import {
   ScreenHeader,
+  primaryBtn,
   primaryText,
   secondaryText,
   subtleSurface,
@@ -47,19 +48,20 @@ export const RecipientProposeScreen: React.FC = () => {
   };
 
   return (
-    <div className="px-5 pt-4 pb-12 space-y-5 animate-fadeIn">
+    <div className="px-5 pt-4 pb-10 space-y-5 animate-fadeIn">
       <ScreenHeader
         darkMode={darkMode}
         onBack={() => setScreen('recipient_order')}
+        backLabel="Back"
         rightSlot={
-          <span className={`text-xs font-semibold ${secondaryText(darkMode)}`}>
-            {t.proposeChange}
+          <span className="text-[14px] font-extrabold text-[#A8281A] dark:text-[#E87C6E]">
+            #{activeOrder.code}
           </span>
         }
       />
 
-      <div className="space-y-1">
-        <h1 className={`text-2xl font-bold tracking-tight ${primaryText(darkMode)}`}>
+      <div className="space-y-1.5">
+        <h1 className={`text-[26px] leading-[1.16] font-extrabold tracking-[-0.025em] ${primaryText(darkMode)}`}>
           Suggest an update
         </h1>
         <p className={`text-xs leading-relaxed ${secondaryText(darkMode)}`}>
@@ -69,43 +71,33 @@ export const RecipientProposeScreen: React.FC = () => {
 
       <form onSubmit={onSubmit} className="space-y-4">
         {/* Previously Agreed (Locked) */}
-        <div className={`rounded-2xl p-4 border space-y-1.5 ${subtleSurface(darkMode)}`}>
-          <div className="flex items-center justify-between">
-            <span
-              className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${secondaryText(
-                darkMode
-              )}`}
-            >
-              <Lock className="w-3 h-3" />
-              {t.previouslyAgreed} (v{activeOrder.version})
-            </span>
-          </div>
-          <div className="flex items-baseline justify-between pt-1">
-            <span className={`text-sm font-bold ${primaryText(darkMode)}`}>
+        <div className={`rounded-lg p-3.5 border space-y-1 ${subtleSurface(darkMode)}`}>
+          <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${secondaryText(darkMode)}`}>
+            <Lock className="w-3 h-3" />
+            {t.previouslyAgreed} (v{activeOrder.version})
+          </span>
+          <div className="flex items-baseline justify-between pt-0.5">
+            <span className={`text-sm font-extrabold ${primaryText(darkMode)}`}>
               {activeOrder.quantity} {activeOrder.unit}
             </span>
-            <span className={`text-sm font-bold tabular-nums ${secondaryText(darkMode)}`}>
+            <span className={`text-sm font-extrabold tabular-nums ${secondaryText(darkMode)}`}>
               {formatINR(activeOrder.total)}
             </span>
           </div>
         </div>
 
         {/* Newly Proposed */}
-        <div className={`${surfaceCard(darkMode)} p-5 space-y-4`}>
-          <div className="flex items-center justify-between">
-            <span
-              className={`text-[11px] font-bold uppercase tracking-wider ${
-                darkMode ? 'text-[#8B8CF8]' : 'text-[#5B5CE2]'
-              }`}
-            >
+        <div className={`${surfaceCard(darkMode)} p-4 space-y-4`}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-extrabold text-[#282D86] dark:text-[#9BA1F7]">
               {t.newlyProposed}
             </span>
             {qtyDiff !== 0 && (
               <span
-                className={`text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${
+                className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md tabular-nums ${
                   qtyDiff < 0
-                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300'
-                    : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                    ? 'bg-[#FDF2F0] text-[#A8281A] dark:bg-[#E87C6E]/15 dark:text-[#E87C6E]'
+                    : 'bg-[#EEF7F2] text-[#1E6B45] dark:bg-emerald-500/15 dark:text-emerald-300'
                 }`}
               >
                 {qtyDiff > 0 ? `+${qtyDiff}` : qtyDiff} {activeOrder.unit} (
@@ -123,16 +115,14 @@ export const RecipientProposeScreen: React.FC = () => {
               min="1"
               value={proposedQty}
               onChange={(e) => setProposedQty(e.target.value)}
-              className={`w-full px-4 py-3 rounded-xl border-2 border-[#5B5CE2] text-base font-extrabold tabular-nums focus:outline-none ${
-                darkMode ? 'bg-[#1C263B] text-white' : 'bg-[#EEF0FF]/35 text-[#172033]'
+              className={`w-full px-3.5 py-2.5 rounded-lg border-2 border-[#282D86] text-base font-extrabold tabular-nums focus:outline-none ${
+                darkMode ? 'bg-[#1E2233] text-white' : 'bg-[#ECEEFF]/35 text-[#171A2B]'
               }`}
             />
             <p className={`text-xs ${secondaryText(darkMode)}`}>
               Updated total at {formatINR(activeOrder.rate)}/
               {activeOrder.unit.slice(0, -1) || 'unit'}:{' '}
-              <strong
-                className={`tabular-nums ${darkMode ? 'text-[#A5A6F6]' : 'text-[#5B5CE2]'}`}
-              >
+              <strong className={`tabular-nums ${primaryText(darkMode)}`}>
                 {formatINR(previewTotal)}
               </strong>
             </p>
@@ -147,10 +137,10 @@ export const RecipientProposeScreen: React.FC = () => {
               value={proposalReason}
               onChange={(e) => setProposalReason(e.target.value)}
               placeholder="e.g. 90 bags ready for immediate dispatch"
-              className={`w-full px-3.5 py-3 rounded-xl border text-sm focus:outline-none focus:border-[#5B5CE2] ${
+              className={`w-full px-3.5 py-2.5 rounded-lg border text-sm focus:outline-none focus:border-[#282D86] ${
                 darkMode
-                  ? 'bg-[#1C263B] border-[#27334D] text-white'
-                  : 'bg-[#F8F9FC] border-[#E6E9F2] text-[#172033]'
+                  ? 'bg-[#1E2233] border-[#2E344D] text-white'
+                  : 'bg-white border-[#D9DCE6] text-[#171A2B]'
               }`}
             />
           </div>
@@ -159,15 +149,15 @@ export const RecipientProposeScreen: React.FC = () => {
         <button
           type="submit"
           disabled={justSent}
-          className={`w-full py-4 px-5 rounded-2xl text-white font-semibold text-[15px] shadow-sm flex items-center justify-center gap-2 transition-all duration-300 ${
+          className={`w-full py-3.5 px-5 text-[14px] flex items-center justify-center gap-2 ${
             justSent
-              ? 'bg-emerald-600 shadow-emerald-600/20'
-              : 'bg-[#5B5CE2] hover:bg-[#4B4CD4] shadow-[#5B5CE2]/20 active:scale-[0.98]'
+              ? 'rounded-lg bg-[#1E6B45] text-white font-bold'
+              : primaryBtn()
           }`}
         >
           {justSent ? (
             <>
-              <CheckCircle2 className="w-5 h-5" />
+              <CheckCircle2 className="w-4 h-4" />
               <span>Proposal sent!</span>
             </>
           ) : (

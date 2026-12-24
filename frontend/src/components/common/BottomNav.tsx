@@ -19,10 +19,8 @@ export const BottomNav: React.FC = () => {
   return (
     <nav
       aria-label="Primary navigation"
-      className={`backdrop-blur-md border-t px-2 pt-2 pb-4 sm:pb-3 flex items-center justify-around shrink-0 z-20 transition-colors ${
-        darkMode
-          ? 'bg-[#0F1624]/95 border-[#232D42]'
-          : 'bg-white/95 border-[#E6E9F2]'
+      className={`border-t grid grid-cols-5 shrink-0 z-20 transition-colors ${
+        darkMode ? 'bg-[#11141C] border-[#2A2F3F]' : 'bg-white border-[#D9DCE6]'
       }`}
     >
       {navItems.map((item) => {
@@ -34,25 +32,25 @@ export const BottomNav: React.FC = () => {
             type="button"
             onClick={() => goTab(item.id)}
             aria-current={isSelected ? 'page' : undefined}
-            className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B5CE2] ${
+            className={`flex flex-col items-center justify-center py-3 px-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#282D86] ${
               isSelected
                 ? darkMode
-                  ? 'text-[#7576F0]'
-                  : 'text-[#5B5CE2]'
+                  ? 'bg-[#282D86]/35 text-[#9BA1F7]'
+                  : 'bg-[#ECEEFF] text-[#282D86]'
                 : darkMode
-                ? 'text-[#94A3B8] hover:text-[#F1F5F9]'
-                : 'text-[#718096] hover:text-[#172033]'
+                ? 'text-[#9DA3B8] hover:text-white'
+                : 'text-[#171A2B] hover:bg-[#FAFBFD]'
             }`}
           >
             <div className="relative">
-              <Icon className={`w-5 h-5 ${isSelected ? 'stroke-[2.3]' : 'stroke-[1.9]'}`} />
+              <Icon className={`w-4 h-4 ${isSelected ? 'stroke-[2.3]' : 'stroke-[1.9]'}`} />
               {item.id === 'activity' && unreadNotifications > 0 && (
-                <span className="absolute -top-1 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">
+                <span className="absolute -top-1.5 -right-2 min-w-[15px] h-3.5 px-1 rounded-full bg-[#A8281A] text-white text-[9px] font-bold flex items-center justify-center">
                   {unreadNotifications > 9 ? '9+' : unreadNotifications}
                 </span>
               )}
             </div>
-            <span className={`text-[10px] mt-1 ${isSelected ? 'font-bold' : 'font-medium'}`}>
+            <span className={`text-[11px] mt-1 ${isSelected ? 'font-extrabold' : 'font-semibold'}`}>
               {item.label}
             </span>
           </button>

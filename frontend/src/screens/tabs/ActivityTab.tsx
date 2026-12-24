@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
-import { primaryText, secondaryText } from '../../components/ui/Primitives';
+import { primaryText, secondaryBtn, secondaryText } from '../../components/ui/Primitives';
 import { useZord } from '../../store/ZordContext';
 import { formatINR } from '../../utils/formatters';
 
@@ -12,9 +12,13 @@ export const ActivityTab: React.FC = () => {
   );
 
   return (
-    <div className="px-5 pt-4 pb-28 space-y-5 animate-fadeIn">
-      <div className="space-y-1">
-        <h1 className={`text-2xl font-bold tracking-tight ${primaryText(darkMode)}`}>
+    <div className="px-5 pt-4 pb-10 space-y-5 animate-fadeIn">
+      <div
+        className={`pb-3 border-b border-dotted space-y-1 ${
+          darkMode ? 'border-[#333A52]' : 'border-[#B8BED9]'
+        }`}
+      >
+        <h1 className={`text-[24px] leading-tight font-extrabold tracking-[-0.025em] ${primaryText(darkMode)}`}>
           {t.activityTab}
         </h1>
         <p className={`text-xs ${secondaryText(darkMode)}`}>{t.activitySubtitle}</p>
@@ -22,55 +26,55 @@ export const ActivityTab: React.FC = () => {
 
       {waitingOrders.length > 0 && (
         <section className="space-y-2.5">
-          <h2
-            className={`text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${
-              darkMode ? 'text-amber-300' : 'text-amber-800'
+          <div
+            className={`pb-1.5 border-b flex items-center justify-between ${
+              darkMode ? 'border-[#2A2F3F]' : 'border-[#171A2B]'
             }`}
           >
-            <span>{t.waitingForResponse}</span>
-            <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px]">
+            <h2 className={`text-[13px] font-extrabold ${primaryText(darkMode)}`}>
+              {t.waitingForResponse}
+            </h2>
+            <span className="text-xs font-extrabold text-[#A8281A] dark:text-[#E87C6E]">
               {waitingOrders.length}
             </span>
-          </h2>
+          </div>
+
           <div className="space-y-2">
             {waitingOrders.map((order) => (
-              <button
+              <div
                 key={order.id}
-                type="button"
-                onClick={() => openOrderTracking(order.id)}
-                className={`w-full text-left border rounded-2xl p-3.5 transition active:scale-[0.99] ${
-                  darkMode
-                    ? 'bg-amber-950/25 hover:bg-amber-950/40 border-amber-500/30'
-                    : 'bg-amber-50/80 hover:bg-amber-50 border-amber-200/90'
+                className={`rounded-lg p-3.5 border space-y-2.5 ${
+                  darkMode ? 'bg-[#161922] border-[#E87C6E]/60' : 'bg-white border-[#A8281A]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className={`text-xs font-bold truncate ${primaryText(darkMode)}`}>
+                  <span className={`text-xs font-extrabold truncate ${primaryText(darkMode)}`}>
                     {order.counterpartyName} · #{order.code}
                   </span>
                   <span className={`text-xs font-extrabold tabular-nums shrink-0 ${primaryText(darkMode)}`}>
                     {formatINR(order.total)}
                   </span>
                 </div>
-                <p
-                  className={`text-[11px] font-semibold mt-1 flex items-center gap-1.5 ${
-                    darkMode ? 'text-amber-300' : 'text-amber-800'
-                  }`}
-                >
-                  <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <p className="text-[11px] font-bold flex items-center gap-1.5 text-[#A8281A] dark:text-[#E87C6E]">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>{order.nextActionText}</span>
                 </p>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => openOrderTracking(order.id)}
+                  className={`w-full py-2 text-xs ${secondaryBtn(darkMode)}`}
+                >
+                  {t.open}
+                </button>
+              </div>
             ))}
           </div>
         </section>
       )}
 
       <div
-        className={`rounded-2xl border divide-y overflow-hidden ${
-          darkMode
-            ? 'bg-[#151D2E] border-[#232D42] divide-[#232D42]'
-            : 'bg-white border-[#E6E9F2] divide-[#EEF1F7]'
+        className={`divide-y ${
+          darkMode ? 'divide-[#2A2F3F]' : 'divide-[#D9DCE6]'
         }`}
       >
         {activities.map((act) => (
@@ -78,15 +82,17 @@ export const ActivityTab: React.FC = () => {
             key={act.id}
             type="button"
             onClick={() => act.orderId && openOrderTracking(act.orderId)}
-            className={`w-full text-left p-4 flex items-start justify-between gap-3 transition ${
-              darkMode ? 'hover:bg-[#1A2438]' : 'hover:bg-[#F8F9FC]'
-            }`}
+            className="w-full text-left py-3.5 flex items-start justify-between gap-3 group"
           >
             <div className="min-w-0">
-              <p className={`text-xs font-bold ${primaryText(darkMode)}`}>{act.title}</p>
+              <p className={`text-xs font-extrabold group-hover:underline ${primaryText(darkMode)}`}>
+                {act.title}
+              </p>
               <p className={`text-[11px] mt-0.5 ${secondaryText(darkMode)}`}>{act.subtitle}</p>
             </div>
-            <span className={`text-[11px] shrink-0 ${secondaryText(darkMode)}`}>{act.time}</span>
+            <span className={`text-[11px] font-semibold shrink-0 ${secondaryText(darkMode)}`}>
+              {act.time}
+            </span>
           </button>
         ))}
       </div>

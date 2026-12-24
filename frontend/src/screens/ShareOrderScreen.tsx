@@ -12,7 +12,9 @@ import {
 } from 'lucide-react';
 import {
   ScreenHeader,
+  primaryBtn,
   primaryText,
+  secondaryBtn,
   secondaryText,
   subtleSurface,
   surfaceCard,
@@ -35,16 +37,17 @@ export const ShareOrderScreen: React.FC = () => {
   } = useZord();
 
   return (
-    <div className="px-5 pt-4 pb-28 space-y-5 animate-fadeIn">
+    <div className="px-5 pt-4 pb-10 space-y-5 animate-fadeIn">
       <ScreenHeader
         darkMode={darkMode}
         onBack={() => openOrderTracking(activeOrder.id)}
+        backLabel="Back"
         rightSlot={
           <button
             type="button"
             onClick={() => goTab('home')}
-            className={`text-xs font-semibold px-2 py-1 rounded-lg transition ${
-              darkMode ? 'text-[#94A3B8] hover:text-white' : 'text-[#718096] hover:text-[#172033]'
+            className={`text-[13px] font-bold underline underline-offset-2 ${
+              darkMode ? 'text-[#9BA1F7]' : 'text-[#282D86]'
             }`}
           >
             {t.done}
@@ -53,38 +56,34 @@ export const ShareOrderScreen: React.FC = () => {
       />
 
       <div className="space-y-1.5">
-        <h1 className={`text-2xl font-bold tracking-tight ${primaryText(darkMode)}`}>
-          {t.readyToShareTitle}
-        </h1>
-        <p className={`text-sm leading-relaxed ${secondaryText(darkMode)}`}>
+        <div className="flex items-baseline justify-between gap-2">
+          <h1 className={`text-[26px] leading-[1.16] font-extrabold tracking-[-0.025em] ${primaryText(darkMode)}`}>
+            {t.readyToShareTitle}
+          </h1>
+        </div>
+        <p className={`text-xs leading-relaxed ${secondaryText(darkMode)}`}>
           {t.readyToShareSubtitle}
         </p>
       </div>
 
       {/* Order & Security Summary Card */}
-      <div className={`${surfaceCard(darkMode)} p-5 space-y-4`}>
+      <div className={`${surfaceCard(darkMode)} p-4 space-y-3.5`}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className={`text-[11px] font-semibold uppercase tracking-wider ${secondaryText(darkMode)}`}>
+            <p className={`text-[11px] font-semibold ${secondaryText(darkMode)}`}>
               {t.counterparty}
             </p>
-            <h2 className={`text-lg font-bold truncate mt-0.5 ${primaryText(darkMode)}`}>
+            <h2 className={`text-base font-extrabold truncate mt-0.5 ${primaryText(darkMode)}`}>
               {activeOrder.counterpartyName}
             </h2>
           </div>
-          <span
-            className={`text-xs font-bold px-2.5 py-1 rounded-full border shrink-0 ${
-              darkMode
-                ? 'bg-[#1C263B] border-[#27334D] text-[#94A3B8]'
-                : 'bg-[#F8F9FC] border-[#E6E9F2] text-[#718096]'
-            }`}
-          >
+          <span className="text-sm font-extrabold text-[#A8281A] dark:text-[#E87C6E] shrink-0">
             #{activeOrder.code}
           </span>
         </div>
 
-        <div className={`rounded-2xl p-3.5 border space-y-1.5 ${subtleSurface(darkMode)}`}>
-          <p className={`text-sm font-bold ${primaryText(darkMode)}`}>
+        <div className={`rounded-lg p-3.5 border space-y-1.5 ${subtleSurface(darkMode)}`}>
+          <p className={`text-sm font-extrabold ${primaryText(darkMode)}`}>
             {activeOrder.quantity} {activeOrder.product} @ {formatINR(activeOrder.rate)}
           </p>
           <p className={`text-xs ${secondaryText(darkMode)}`}>
@@ -92,10 +91,10 @@ export const ShareOrderScreen: React.FC = () => {
           </p>
           <div
             className={`pt-2 mt-2 border-t flex items-center justify-between ${
-              darkMode ? 'border-[#27334D]' : 'border-[#E6E9F2]'
+              darkMode ? 'border-[#2E344D]' : 'border-[#D9DCE6]'
             }`}
           >
-            <span className={`text-xs font-medium ${secondaryText(darkMode)}`}>{t.totalValue}</span>
+            <span className={`text-xs font-semibold ${secondaryText(darkMode)}`}>{t.totalValue}</span>
             <span className={`text-base font-extrabold tabular-nums ${primaryText(darkMode)}`}>
               {formatINR(activeOrder.total)}
             </span>
@@ -104,43 +103,41 @@ export const ShareOrderScreen: React.FC = () => {
 
         {/* No Account Needed Pill */}
         <div
-          className={`rounded-xl px-3 py-2 flex items-center gap-2 text-xs font-semibold ${
+          className={`rounded-lg px-3 py-2 border flex items-center gap-2 text-xs font-bold ${
             darkMode
-              ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20'
-              : 'bg-emerald-50 text-emerald-800 border border-emerald-200/70'
+              ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+              : 'bg-[#EEF7F2] text-[#1E6B45] border-[#1E6B45]/25'
           }`}
         >
           <UserCheck className="w-4 h-4 shrink-0" />
           <span>{t.noAccountNeeded}</span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-2">
           <a
             href={activeOrder.shareLink || '#'}
             target="_blank"
             rel="noopener noreferrer"
-            className={`min-w-0 overflow-hidden rounded-2xl p-3 border flex items-center gap-2.5 cursor-pointer transition ${
+            className={`min-w-0 overflow-hidden rounded-lg p-3 border flex items-center gap-2 cursor-pointer transition ${
               darkMode
-                ? 'bg-[#1C263B]/70 border-[#27334D] hover:border-[#5B5CE2]/60'
-                : 'bg-[#F8F9FC] border-[#E6E9F2] hover:border-[#5B5CE2]/50 hover:bg-[#EEF0FF]/40'
+                ? 'bg-[#1E2233] border-[#2E344D] hover:border-[#7880E8]'
+                : 'bg-white border-[#D9DCE6] hover:border-[#282D86]'
             }`}
           >
-            <ShieldCheck className="w-4 h-4 text-[#5B5CE2] shrink-0" />
+            <ShieldCheck className="w-4 h-4 text-[#282D86] dark:text-[#9BA1F7] shrink-0" />
             <div className="min-w-0 flex-1">
               <p className={`text-xs font-bold truncate flex items-center gap-1 ${primaryText(darkMode)}`}>
                 <span className="truncate">{t.protectedLink}</span>
-                <ExternalLink className="w-3 h-3 text-[#5B5CE2] shrink-0" />
+                <ExternalLink className="w-3 h-3 text-[#282D86] dark:text-[#9BA1F7] shrink-0" />
               </p>
-              <p className="text-[10px] text-[#5B5CE2] underline truncate">
+              <p className="text-[10px] text-[#282D86] dark:text-[#9BA1F7] underline truncate">
                 {activeOrder.shareLink}
               </p>
             </div>
           </a>
 
-          <div
-            className={`min-w-0 overflow-hidden rounded-2xl p-3 border flex items-center gap-2.5 ${subtleSurface(darkMode)}`}
-          >
-            <Phone className="w-4 h-4 text-[#5B5CE2] shrink-0" />
+          <div className={`min-w-0 overflow-hidden rounded-lg p-3 border flex items-center gap-2 ${surfaceCard(darkMode)}`}>
+            <Phone className="w-4 h-4 text-[#282D86] dark:text-[#9BA1F7] shrink-0" />
             <div className="min-w-0 flex-1">
               <p className={`text-xs font-bold truncate ${primaryText(darkMode)}`}>
                 {t.otpVerification}
@@ -155,15 +152,15 @@ export const ShareOrderScreen: React.FC = () => {
       <button
         type="button"
         onClick={() => handleCopyLink(activeOrder.shareLink)}
-        className={`w-full py-4 px-5 rounded-2xl text-white font-semibold text-[15px] shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.98] ${
+        className={`w-full py-3.5 px-5 text-[14px] flex items-center justify-center gap-2 ${
           copiedLink
-            ? 'bg-emerald-600 shadow-emerald-600/20'
-            : 'bg-[#5B5CE2] hover:bg-[#4B4CD4] shadow-[#5B5CE2]/20'
+            ? 'rounded-lg bg-[#1E6B45] text-white font-bold transition'
+            : primaryBtn()
         }`}
       >
         {copiedLink ? (
           <>
-            <Check className="w-5 h-5" />
+            <Check className="w-4 h-4" />
             <span>Copied!</span>
           </>
         ) : (
@@ -175,30 +172,26 @@ export const ShareOrderScreen: React.FC = () => {
       </button>
 
       {/* Secondary Share Channels */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
           onClick={handleShareWhatsApp}
-          className={`py-3 px-4 rounded-2xl border font-semibold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98] ${
+          className={`py-3 px-3 text-xs flex items-center justify-center gap-1.5 ${secondaryBtn(
             darkMode
-              ? 'bg-[#151D2E] hover:bg-[#1C263B] text-[#F1F5F9] border-[#232D42]'
-              : 'bg-white hover:bg-[#F8F9FC] text-[#172033] border-[#E6E9F2]'
-          }`}
+          )}`}
         >
-          <Share2 className="w-4 h-4 text-emerald-500" />
+          <Share2 className="w-3.5 h-3.5" />
           <span>{t.shareWhatsApp}</span>
         </button>
 
         <button
           type="button"
           onClick={handleShareEmail}
-          className={`py-3 px-4 rounded-2xl border font-semibold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98] ${
+          className={`py-3 px-3 text-xs flex items-center justify-center gap-1.5 ${secondaryBtn(
             darkMode
-              ? 'bg-[#151D2E] hover:bg-[#1C263B] text-[#F1F5F9] border-[#232D42]'
-              : 'bg-white hover:bg-[#F8F9FC] text-[#172033] border-[#E6E9F2]'
-          }`}
+          )}`}
         >
-          <Mail className="w-4 h-4 text-[#5B5CE2]" />
+          <Mail className="w-3.5 h-3.5" />
           <span>{t.shareEmail}</span>
         </button>
       </div>
@@ -207,8 +200,8 @@ export const ShareOrderScreen: React.FC = () => {
       <button
         type="button"
         onClick={() => launchRecipientView(activeOrder.id)}
-        className={`w-full py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
-          darkMode ? 'text-[#8B8CF8] hover:text-white' : 'text-[#5B5CE2] hover:text-[#4B4CD4]'
+        className={`w-full py-2 text-xs font-bold underline underline-offset-2 flex items-center justify-center gap-1.5 ${
+          darkMode ? 'text-[#9BA1F7]' : 'text-[#282D86]'
         }`}
       >
         <Eye className="w-3.5 h-3.5" />

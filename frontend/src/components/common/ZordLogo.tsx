@@ -11,8 +11,8 @@ export const ZordLogo: React.FC<ZordLogoProps> = ({ size = 'md', dark = false })
     <div className="inline-flex items-center gap-2.5 select-none" aria-label="Zord">
       <div
         className={`${
-          isSmall ? 'w-8 h-8 rounded-xl' : 'w-9 h-9 rounded-2xl'
-        } bg-[#5B5CE2] flex items-center justify-center shadow-sm shadow-[#5B5CE2]/25 ring-1 ring-inset ring-white/20 shrink-0`}
+          isSmall ? 'w-7 h-7 rounded-md' : 'w-8 h-8 rounded-lg'
+        } bg-[#282D86] flex items-center justify-center shrink-0`}
       >
         <svg
           viewBox="0 0 28 28"
@@ -75,7 +75,7 @@ export const ZordLogo: React.FC<ZordLogoProps> = ({ size = 'md', dark = false })
           strokeLinejoin="round"
         />
         {/* Accent verification dot */}
-        <circle cx="68.5" cy="17" r="2.3" fill="#4F46E5" />
+        <circle cx="68.5" cy="17" r="2.3" fill="#282D86" />
       </svg>
     </div>
   );

@@ -62,14 +62,14 @@ const ZordShell: React.FC = () => {
   return (
     <div
       className={`min-h-screen flex items-center justify-center sm:p-6 font-sans transition-colors ${
-        darkMode ? 'bg-[#070A12] text-[#F1F5F9]' : 'bg-[#EEF1F7] text-[#172033]'
+        darkMode ? 'bg-[#0B0D12] text-[#F2F3F7]' : 'bg-[#F5F3EE] text-[#171A2B]'
       }`}
     >
       <div
-        className={`w-full max-w-[390px] sm:max-w-[412px] min-h-screen sm:min-h-[820px] sm:max-h-[880px] sm:rounded-[36px] sm:shadow-[0_20px_60px_-15px_rgba(15,23,42,0.2)] sm:border relative overflow-hidden flex flex-col transition-colors ${
+        className={`w-full max-w-[390px] sm:max-w-[400px] min-h-screen sm:min-h-[820px] sm:max-h-[880px] border relative overflow-hidden flex flex-col transition-colors ${
           darkMode
-            ? 'bg-[#0B101B] sm:border-[#232D42] text-[#F1F5F9]'
-            : 'bg-[#F8F9FC] sm:border-[#DCE1EE] text-[#172033]'
+            ? 'bg-[#11141C] border-[#2A2F3F] text-[#F2F3F7]'
+            : 'bg-white border-[#D9DCE6] text-[#171A2B]'
         }`}
       >
         <main className="flex-1 overflow-y-auto overflow-x-hidden scroll-smooth">

@@ -1,24 +1,33 @@
 import React from 'react';
-import { ChevronLeft } from 'lucide-react';
 import { OrderStatus } from '../../types/zord';
 
 export const surfaceCard = (darkMode: boolean, interactive = false): string =>
-  `rounded-2xl border transition-colors ${
+  `rounded-lg border transition-colors ${
     darkMode
-      ? `bg-[#151D2E] border-[#232D42] ${interactive ? 'hover:bg-[#1A2438] active:scale-[0.99]' : ''}`
-      : `bg-white border-[#E6E9F2] shadow-[0_1px_2px_rgba(23,32,51,0.03)] ${
-          interactive ? 'hover:border-[#D4D9E8] hover:bg-[#FCFDFE] active:scale-[0.99]' : ''
+      ? `bg-[#161922] border-[#2A2F3F] ${interactive ? 'hover:bg-[#1D212D] active:scale-[0.99]' : ''}`
+      : `bg-white border-[#D9DCE6] ${
+          interactive ? 'hover:border-[#282D86]/50 hover:bg-[#FAFBFD] active:scale-[0.99]' : ''
         }`
   }`;
 
 export const subtleSurface = (darkMode: boolean): string =>
-  darkMode ? 'bg-[#1C263B] border-[#27334D]' : 'bg-[#F8F9FC] border-[#E6E9F2]';
+  darkMode ? 'bg-[#1E2233] border-[#2E344D]' : 'bg-[#ECEEFF] border-[#DCE0F9]';
 
 export const primaryText = (darkMode: boolean): string =>
-  darkMode ? 'text-[#F1F5F9]' : 'text-[#172033]';
+  darkMode ? 'text-[#F2F3F7]' : 'text-[#171A2B]';
 
 export const secondaryText = (darkMode: boolean): string =>
-  darkMode ? 'text-[#94A3B8]' : 'text-[#718096]';
+  darkMode ? 'text-[#9DA3B8]' : 'text-[#5B6073]';
+
+export const primaryBtn = (): string =>
+  'bg-[#282D86] hover:bg-[#1F236B] text-white font-bold rounded-lg transition active:scale-[0.99]';
+
+export const secondaryBtn = (darkMode: boolean): string =>
+  `border font-bold rounded-lg transition active:scale-[0.99] ${
+    darkMode
+      ? 'bg-[#161922] border-[#7880E8] text-[#9BA1F7] hover:bg-[#1E2233]'
+      : 'bg-white border-[#282D86] text-[#282D86] hover:bg-[#ECEEFF]/50'
+  }`;
 
 interface ScreenHeaderProps {
   title?: string;
@@ -37,22 +46,23 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   rightSlot,
   darkMode,
 }) => (
-  <div className="flex items-center justify-between gap-3">
+  <div
+    className={`pb-3 border-b border-dotted flex items-center justify-between gap-3 ${
+      darkMode ? 'border-[#333A52]' : 'border-[#B8BED9]'
+    }`}
+  >
     {onBack ? (
       <button
         type="button"
         onClick={onBack}
-        aria-label={backLabel}
-        className={`w-10 h-10 rounded-full border flex items-center justify-center transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B5CE2] shrink-0 ${
-          darkMode
-            ? 'bg-[#151D2E] border-[#232D42] text-[#F1F5F9] hover:bg-[#1C263B]'
-            : 'bg-white border-[#E6E9F2] text-[#172033] hover:bg-[#F8F9FC]'
+        className={`text-[13px] font-bold underline underline-offset-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#282D86] rounded-sm ${
+          darkMode ? 'text-[#9BA1F7] hover:text-white' : 'text-[#282D86] hover:text-[#1F236B]'
         }`}
       >
-        <ChevronLeft className="w-5 h-5" />
+        {backLabel}
       </button>
     ) : (
-      <div className="w-10 shrink-0" />
+      <div className="min-w-8" />
     )}
 
     {(title || subtitle) && (
@@ -68,7 +78,7 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
       </div>
     )}
 
-    <div className="min-w-10 flex items-center justify-end shrink-0">{rightSlot}</div>
+    <div className="flex items-center justify-end shrink-0">{rightSlot}</div>
   </div>
 );
 
@@ -81,25 +91,25 @@ interface StatusBadgeProps {
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, label, darkMode }) => {
   const palette: Record<OrderStatus, string> = {
     change_proposed: darkMode
-      ? 'bg-amber-500/15 text-amber-300 border-amber-500/25'
-      : 'bg-amber-50 text-amber-800 border-amber-200/80',
+      ? 'text-[#E87C6E] border-[#E87C6E]/40 bg-[#E87C6E]/10'
+      : 'text-[#A8281A] border-[#A8281A]/35 bg-[#FDF2F0]',
     locked_pending_recipient: darkMode
-      ? 'bg-[#5B5CE2]/20 text-[#A5A6F6] border-[#5B5CE2]/30'
-      : 'bg-[#EEF0FF] text-[#4B4CD4] border-[#DCE0FE]',
+      ? 'text-[#9BA1F7] border-[#7880E8]/40 bg-[#282D86]/30'
+      : 'text-[#282D86] border-[#282D86]/30 bg-[#ECEEFF]',
     mutually_accepted: darkMode
-      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25'
-      : 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+      ? 'text-emerald-300 border-emerald-500/35 bg-emerald-500/10'
+      : 'text-[#1E6B45] border-[#1E6B45]/30 bg-[#EEF7F2]',
     in_delivery: darkMode
-      ? 'bg-sky-500/15 text-sky-300 border-sky-500/25'
-      : 'bg-sky-50 text-sky-700 border-sky-200/80',
+      ? 'text-[#9BA1F7] border-[#7880E8]/40 bg-[#282D86]/30'
+      : 'text-[#282D86] border-[#282D86]/30 bg-[#ECEEFF]',
     completed: darkMode
-      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25'
-      : 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+      ? 'text-emerald-300 border-emerald-500/35 bg-emerald-500/10'
+      : 'text-[#1E6B45] border-[#1E6B45]/30 bg-[#EEF7F2]',
   };
 
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${palette[status]}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${palette[status]}`}
     >
       {label}
     </span>
@@ -120,8 +130,8 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   const clamped = Math.max(0, Math.min(100, percent));
   return (
     <div
-      className={`w-full h-2 rounded-full overflow-hidden ${
-        darkMode ? 'bg-[#232D42]' : 'bg-[#EEF1F7]'
+      className={`w-full h-1.5 rounded-full overflow-hidden ${
+        darkMode ? 'bg-[#262B3D]' : 'bg-[#ECEEFF]'
       }`}
       role="progressbar"
       aria-valuenow={clamped}
@@ -130,7 +140,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
     >
       <div
         className={`h-full rounded-full transition-all duration-300 ${
-          tone === 'emerald' ? 'bg-emerald-500' : 'bg-[#5B5CE2]'
+          tone === 'emerald' ? 'bg-[#1E6B45]' : 'bg-[#282D86]'
         }`}
         style={{ width: `${clamped}%` }}
       />
@@ -154,13 +164,13 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   action,
 }) => (
   <div
-    className={`rounded-2xl border border-dashed p-6 text-center space-y-2.5 ${
-      darkMode ? 'bg-[#151D2E]/60 border-[#232D42]' : 'bg-[#F8F9FC] border-[#DCE1EE]'
+    className={`rounded-lg border p-5 text-center space-y-2 ${
+      darkMode ? 'bg-[#161922] border-[#2A2F3F]' : 'bg-[#ECEEFF]/50 border-[#D9DCE6]'
     }`}
   >
     <div
-      className={`w-10 h-10 rounded-xl mx-auto flex items-center justify-center ${
-        darkMode ? 'bg-[#1C263B] text-[#94A3B8]' : 'bg-white text-[#718096] border border-[#E6E9F2]'
+      className={`w-9 h-9 rounded-lg mx-auto flex items-center justify-center ${
+        darkMode ? 'bg-[#1E2233] text-[#9DA3B8]' : 'bg-white text-[#282D86] border border-[#D9DCE6]'
       }`}
     >
       {icon}
@@ -200,44 +210,40 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
   return (
     <div
-      className="absolute inset-0 bg-slate-950/60 backdrop-blur-[2px] z-50 flex items-end sm:items-center justify-center p-4 animate-fadeIn"
+      className="absolute inset-0 bg-[#171A2B]/60 z-50 flex items-end sm:items-center justify-center p-4 animate-fadeIn"
       role="dialog"
       aria-modal="true"
     >
       <div
-        className={`w-full max-w-[350px] rounded-3xl p-5 border shadow-2xl space-y-4 animate-sheetUp ${
-          darkMode ? 'bg-[#151D2E] border-[#232D42]' : 'bg-white border-[#E6E9F2]'
+        className={`w-full max-w-[350px] rounded-lg p-5 border shadow-xl space-y-4 animate-sheetUp ${
+          darkMode ? 'bg-[#161922] border-[#2A2F3F]' : 'bg-white border-[#D9DCE6]'
         }`}
       >
         {icon && (
           <div
-            className={`w-11 h-11 rounded-2xl flex items-center justify-center ${
-              darkMode ? 'bg-[#5B5CE2]/20 text-[#A5A6F6]' : 'bg-[#EEF0FF] text-[#5B5CE2]'
+            className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+              darkMode ? 'bg-[#282D86]/30 text-[#9BA1F7]' : 'bg-[#ECEEFF] text-[#282D86]'
             }`}
           >
             {icon}
           </div>
         )}
         <div className="space-y-1.5">
-          <h3 className={`text-base font-bold ${primaryText(darkMode)}`}>{title}</h3>
+          <h3 className={`text-base font-extrabold ${primaryText(darkMode)}`}>{title}</h3>
           <p className={`text-xs leading-relaxed ${secondaryText(darkMode)}`}>{description}</p>
         </div>
         <div className="grid grid-cols-2 gap-2.5 pt-1">
           <button
             type="button"
             onClick={onCancel}
-            className={`py-3 px-4 rounded-xl border text-xs font-semibold transition active:scale-[0.98] ${
-              darkMode
-                ? 'bg-[#1C263B] border-[#27334D] text-[#F1F5F9] hover:bg-[#232F47]'
-                : 'bg-white border-[#E6E9F2] text-[#172033] hover:bg-[#F8F9FC]'
-            }`}
+            className={`py-3 px-4 text-xs ${secondaryBtn(darkMode)}`}
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="py-3 px-4 rounded-xl bg-[#5B5CE2] hover:bg-[#4B4CD4] text-white text-xs font-semibold shadow-sm transition active:scale-[0.98]"
+            className={`py-3 px-4 text-xs ${primaryBtn()}`}
           >
             {confirmLabel}
           </button>

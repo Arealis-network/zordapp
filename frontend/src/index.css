@@ -2,19 +2,19 @@
 
 @layer base {
   :root {
-    --zord-bg: #F8F9FC;
+    --zord-canvas: #F5F3EE;
     --zord-surface: #FFFFFF;
-    --zord-surface-subtle: #F3F5FA;
-    --zord-text: #172033;
-    --zord-text-secondary: #718096;
-    --zord-accent: #5B5CE2;
-    --zord-accent-hover: #4B4CD4;
-    --zord-accent-soft: #EEF0FF;
-    --zord-border: #E6E9F2;
+    --zord-lavender: #ECEEFF;
+    --zord-ink: #171A2B;
+    --zord-muted: #5B6073;
+    --zord-indigo: #282D86;
+    --zord-indigo-hover: #1F236B;
+    --zord-brick: #A8281A;
+    --zord-border: #D9DCE6;
   }
 
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -28,7 +28,7 @@
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -39,7 +39,7 @@
 @keyframes sheetUp {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -108,11 +108,11 @@
 }
 
 .animate-fadeIn {
-  animation: fadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeIn 0.2s ease-out forwards;
 }
 
 .animate-sheetUp {
-  animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: sheetUp 0.22s ease-out forwards;
 }
 
 .animate-genieEmerge {
