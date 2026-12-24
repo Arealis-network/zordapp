@@ -112,7 +112,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
     openAbcHistory: 'Open ABC Traders relationship history',
     openRecipientFlow: 'Open Recipient experience (OTP + Order)',
     waitingForOtherParty: 'Waiting for the other party',
-    confirmAndLockBtn: 'Confirm & lock order',
+    confirmAndLockBtn: 'Confirm',
     lockConfirmTitle: 'Lock Version 1 as shared record?',
     lockConfirmDesc: 'Once locked, terms cannot be silently edited. Any future changes will be tracked as a new version.',
     cancel: 'Cancel',

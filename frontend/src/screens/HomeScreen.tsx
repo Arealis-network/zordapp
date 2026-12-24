@@ -17,21 +17,12 @@ export const HomeScreen: React.FC = () => {
     setLanguage,
     t,
     orders,
-    activities,
     startNewOrder,
     openOrderTracking,
     goTab,
   } = useZord();
 
-  const needsYourResponse = orders.filter((o) => o.status === 'change_proposed');
-  const waitingOnOtherParty = orders.filter((o) => o.status === 'locked_pending_recipient');
-  const activeOrders = orders.filter(
-    (o) =>
-      o.status !== 'change_proposed' &&
-      o.status !== 'locked_pending_recipient' &&
-      o.status !== 'completed'
-  );
-  const recentActivities = activities.slice(0, 3);
+  const activeOrders = orders.filter((o) => o.status !== 'completed');
 
   return (
     <div className="px-5 pt-4 pb-10 space-y-5 animate-fadeIn">
@@ -94,106 +85,23 @@ export const HomeScreen: React.FC = () => {
         </div>
       </header>
 
-      {/* Hero Heading */}
-      <h1 className={`text-[26px] leading-[1.16] font-extrabold tracking-[-0.025em] ${primaryText(darkMode)}`}>
-        {t.goodMorning}
-      </h1>
+      {/* Hero Heading & Primary CTA */}
+      <div className="space-y-3.5">
+        <h1 className={`text-[26px] leading-[1.16] font-extrabold tracking-[-0.025em] ${primaryText(darkMode)}`}>
+          {t.goodMorning}
+        </h1>
 
-      {/* 1. Waiting for your response (Brick-red alert card matching reference) */}
-      {needsYourResponse.length > 0 && (
-        <section className="space-y-2.5">
-          <div
-            className={`pb-1.5 border-b flex items-center justify-between ${
-              darkMode ? 'border-[#2A2F3F]' : 'border-[#171A2B]'
-            }`}
-          >
-            <h2 className={`text-[13px] font-extrabold ${primaryText(darkMode)}`}>
-              {t.waitingForResponse}
-            </h2>
-            <span className="text-xs font-extrabold text-[#A8281A] dark:text-[#E87C6E]">
-              {needsYourResponse.length}
-            </span>
-          </div>
+        <button
+          type="button"
+          onClick={() => startNewOrder('cp-abc')}
+          className="w-full py-3.5 px-5 rounded-lg bg-[#282D86] hover:bg-[#1F236B] text-white font-bold text-[14px] flex items-center justify-center gap-2 transition active:scale-[0.99]"
+        >
+          <Plus className="w-4 h-4 stroke-[2.5]" />
+          <span>{t.createNewOrder}</span>
+        </button>
+      </div>
 
-          <div className="space-y-2.5">
-            {needsYourResponse.map((order) => (
-              <div
-                key={order.id}
-                className={`rounded-lg p-4 border space-y-3 ${
-                  darkMode
-                    ? 'bg-[#161922] border-[#E87C6E]/60'
-                    : 'bg-white border-[#A8281A]'
-                }`}
-              >
-                <div className="space-y-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className={`text-[15px] font-extrabold leading-snug ${primaryText(darkMode)}`}>
-                      {order.counterpartyName} · {order.quantity} {order.product}
-                    </p>
-                    <span className={`text-sm font-extrabold tabular-nums shrink-0 ${primaryText(darkMode)}`}>
-                      {formatINR(order.total)}
-                    </span>
-                  </div>
-                  <p className="text-xs font-bold text-[#A8281A] dark:text-[#E87C6E] leading-snug">
-                    {order.nextActionText}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => openOrderTracking(order.id)}
-                  className={`w-full py-2.5 px-4 text-xs ${secondaryBtn(darkMode)}`}
-                >
-                  {t.open} #{order.code}
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 2. Waiting for the other party (Royal indigo featured card matching reference) */}
-      {waitingOnOtherParty.length > 0 && (
-        <section className="space-y-2.5">
-          <div
-            className={`pb-1.5 border-b ${
-              darkMode ? 'border-[#2A2F3F]' : 'border-[#171A2B]'
-            }`}
-          >
-            <h2 className={`text-[13px] font-extrabold ${primaryText(darkMode)}`}>
-              {t.waitingForOtherParty}
-            </h2>
-          </div>
-
-          <div className="space-y-2.5">
-            {waitingOnOtherParty.map((order) => (
-              <button
-                key={order.id}
-                type="button"
-                onClick={() => openOrderTracking(order.id)}
-                className="w-full text-left rounded-lg p-4 bg-[#282D86] hover:bg-[#1F236B] text-white space-y-1.5 transition active:scale-[0.99]"
-              >
-                <p className="text-[11px] font-semibold text-white/80">
-                  {order.statusLabel} · #{order.code}
-                </p>
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-[16px] font-extrabold leading-snug truncate">
-                    {order.counterpartyName}, {order.quantity} {order.unit}
-                  </p>
-                  <span className="text-sm font-extrabold tabular-nums shrink-0">
-                    {formatINR(order.total)}
-                  </span>
-                </div>
-                <p className="text-xs font-bold underline underline-offset-2 pt-0.5">
-                  {t.open}
-                </p>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 3. Your active orders (Clean ledger rows with outlined action buttons) */}
+      {/* Your active orders */}
       <section className="space-y-1">
         <div
           className={`pb-1.5 border-b flex items-center justify-between ${
@@ -247,60 +155,6 @@ export const HomeScreen: React.FC = () => {
           })}
         </div>
       </section>
-
-      {/* 4. Recent activity (Lavender summary block matching reference) */}
-      {recentActivities.length > 0 && (
-        <section
-          className={`rounded-lg p-4 space-y-2.5 ${
-            darkMode ? 'bg-[#1E2233]' : 'bg-[#ECEEFF]'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className={`text-[14px] font-extrabold ${primaryText(darkMode)}`}>
-              {t.recentActivity}
-            </h2>
-            <button
-              type="button"
-              onClick={() => goTab('activity')}
-              className={`text-xs font-bold underline underline-offset-2 ${
-                darkMode ? 'text-[#9BA1F7]' : 'text-[#282D86]'
-              }`}
-            >
-              {t.viewLog}
-            </button>
-          </div>
-
-          <div className="space-y-2">
-            {recentActivities.map((act) => (
-              <button
-                key={act.id}
-                type="button"
-                onClick={() => (act.orderId ? openOrderTracking(act.orderId) : goTab('activity'))}
-                className="w-full text-left flex items-baseline justify-between gap-2 group"
-              >
-                <span className={`text-xs font-semibold truncate group-hover:underline ${primaryText(darkMode)}`}>
-                  {act.title}
-                </span>
-                <span className={`text-[11px] font-semibold shrink-0 tabular-nums ${secondaryText(darkMode)}`}>
-                  {act.time}
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Primary Action Footer */}
-      <div className="pt-1">
-        <button
-          type="button"
-          onClick={() => startNewOrder('cp-abc')}
-          className="w-full py-3.5 px-5 rounded-lg bg-[#141726] hover:bg-[#1E2235] text-white font-bold text-[14px] flex items-center justify-center gap-2 transition active:scale-[0.99]"
-        >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>{t.createNewOrder}</span>
-        </button>
-      </div>
     </div>
   );
 };
