@@ -1,0 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;500;600;700;800&family=Anek+Latin:wght@400;500;600;700;800&display=swap');
+
+.zord-obl-demo {
+  --obl-canvas: #f6f4ef;
+  --obl-surface: #ffffff;
+  --obl-ink: #11152c;
+  --obl-muted: #565b73;
+  --obl-indigo: #232889;
+  --obl-indigo-bright: #282d93;
+  --obl-crimson: #a82417;
+  --obl-lavender: #e5e7f5;
+  --obl-border: #d8dae5;
+  font-family: 'Anek Latin', 'Anek Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--obl-canvas);
+  color: var(--obl-ink);
+  min-height: 100vh;
+}
+
+.zord-obl-demo .obl-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.zord-obl-demo .obl-frame {
+  background: var(--obl-surface);
+  border: 1px solid var(--obl-border);
+  box-shadow: 0 2px 10px rgba(17, 21, 44, 0.05);
+}
+
+.zord-obl-demo .obl-header-rule {
+  border-bottom: 1.5px dotted #aeb4d0;
+}
+
+.zord-obl-demo .obl-ink-rule {
+  border-bottom: 1.5px solid var(--obl-ink);
+}
+
+.zord-obl-demo .obl-btn-primary {
+  background: var(--obl-indigo);
+  color: #ffffff;
+  border: 1px solid var(--obl-indigo);
+  border-radius: 6px;
+  font-weight: 700;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.zord-obl-demo .obl-btn-primary:hover {
+  background: var(--obl-indigo-bright);
+}
+
+.zord-obl-demo .obl-btn-primary:active {
+  transform: scale(0.99);
+}
+
+.zord-obl-demo .obl-btn-dark {
+  background: var(--obl-ink);
+  color: #ffffff;
+  border: 1px solid var(--obl-ink);
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.zord-obl-demo .obl-btn-outline {
+  background: #ffffff;
+  color: var(--obl-indigo);
+  border: 1px solid var(--obl-indigo);
+  border-radius: 6px;
+  font-weight: 700;
+  transition: background-color 0.15s ease;
+}
+
+.zord-obl-demo .obl-btn-outline:hover {
+  background: #f3f4fc;
+}
+
+.zord-obl-demo .obl-btn-crimson {
+  background: #ffffff;
+  color: var(--obl-crimson);
+  border: 1px solid var(--obl-crimson);
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.zord-obl-demo .obl-alert-card {
+  background: #ffffff;
+  border: 1px solid var(--obl-crimson);
+  border-radius: 6px;
+}
+
+.zord-obl-demo .obl-hero-card {
+  background: var(--obl-indigo);
+  color: #ffffff;
+  border-radius: 6px;
+}
+
+.zord-obl-demo .obl-lavender-box {
+  background: var(--obl-lavender);
+  border-radius: 6px;
+}

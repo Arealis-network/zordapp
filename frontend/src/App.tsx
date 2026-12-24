@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { BottomNav } from './components/common/BottomNav';
 import { Toast } from './components/common/Toast';
 import { AskQuestionSheet } from './components/modals/AskQuestionSheet';
 import { LogDeliverySheet } from './components/modals/LogDeliverySheet';
 import { RecordPaymentSheet } from './components/modals/RecordPaymentSheet';
 import { ExtractionOverlay } from './components/orders/ExtractionOverlay';
+import { ObligationDemoPage } from './features/obligation-demo/ObligationDemoPage';
 import { CreateOrderScreen } from './screens/CreateOrderScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { OrderTrackingScreen } from './screens/OrderTrackingScreen';
@@ -88,6 +89,29 @@ const ZordShell: React.FC = () => {
 };
 
 export default function App() {
+  const [isObligationDemo, setIsObligationDemo] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.location.pathname === '/obligation-demo'
+  );
+
+  useEffect(() => {
+    const syncRoute = () => {
+      setIsObligationDemo(window.location.pathname === '/obligation-demo');
+    };
+    window.addEventListener('popstate', syncRoute);
+    return () => window.removeEventListener('popstate', syncRoute);
+  }, []);
+
+  if (isObligationDemo) {
+    return (
+      <ObligationDemoPage
+        onExit={() => {
+          window.history.pushState({}, '', '/');
+          setIsObligationDemo(false);
+        }}
+      />
+    );
+  }
+
   return (
     <ZordProvider>
       <ZordShell />

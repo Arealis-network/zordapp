@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, Home, Package, User, Users } from 'lucide-react';
+import { Bell, Home, Layers, Package, User, Users } from 'lucide-react';
 import { useZord } from '../../store/ZordContext';
 import { TabId } from '../../types/zord';
 
@@ -19,7 +19,7 @@ export const BottomNav: React.FC = () => {
   return (
     <nav
       aria-label="Primary navigation"
-      className={`border-t grid grid-cols-5 shrink-0 z-20 transition-colors ${
+      className={`border-t grid grid-cols-6 shrink-0 z-20 transition-colors ${
         darkMode ? 'bg-[#11141C] border-[#2A2F3F]' : 'bg-white border-[#D9DCE6]'
       }`}
     >
@@ -56,6 +56,22 @@ export const BottomNav: React.FC = () => {
           </button>
         );
       })}
+      <button
+        type="button"
+        onClick={() => {
+          window.history.pushState({}, '', '/obligation-demo');
+          window.dispatchEvent(new PopStateEvent('popstate'));
+        }}
+        title="Obligation Demo"
+        className={`flex flex-col items-center justify-center py-3 px-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#282D86] ${
+          darkMode
+            ? 'text-[#9BA1F7] hover:text-white'
+            : 'text-[#282D86] hover:bg-[#ECEEFF]/60'
+        }`}
+      >
+        <Layers className="w-4 h-4 stroke-[2.1]" />
+        <span className="text-[11px] mt-1 font-bold">Demo</span>
+      </button>
     </nav>
   );
 };
