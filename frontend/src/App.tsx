@@ -61,18 +61,18 @@ const ZordShell: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen flex items-center justify-center sm:p-4 font-sans transition-colors ${
-        darkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-100 text-slate-900'
+      className={`min-h-screen flex items-center justify-center sm:p-6 font-sans transition-colors ${
+        darkMode ? 'bg-[#070A12] text-[#F1F5F9]' : 'bg-[#EEF1F7] text-[#172033]'
       }`}
     >
       <div
-        className={`w-full max-w-[390px] min-h-screen sm:min-h-[820px] sm:max-h-[880px] sm:rounded-[40px] sm:shadow-2xl sm:border-[6px] relative overflow-hidden flex flex-col transition-colors ${
+        className={`w-full max-w-[390px] sm:max-w-[412px] min-h-screen sm:min-h-[820px] sm:max-h-[880px] sm:rounded-[36px] sm:shadow-[0_20px_60px_-15px_rgba(15,23,42,0.2)] sm:border relative overflow-hidden flex flex-col transition-colors ${
           darkMode
-            ? 'bg-slate-950 sm:border-slate-800 text-slate-100'
-            : 'bg-[#FAF9F6] sm:border-slate-900 text-slate-900'
+            ? 'bg-[#0B101B] sm:border-[#232D42] text-[#F1F5F9]'
+            : 'bg-[#F8F9FC] sm:border-[#DCE1EE] text-[#172033]'
         }`}
       >
-        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden scroll-smooth">
           {renderCurrentScreen()}
         </main>
 

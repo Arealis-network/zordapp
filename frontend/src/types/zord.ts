@@ -264,4 +264,16 @@ export interface TranslationDictionary {
   quickJumpTools: string;
   openAbcHistory: string;
   openRecipientFlow: string;
+  waitingForOtherParty: string;
+  confirmAndLockBtn: string;
+  lockConfirmTitle: string;
+  lockConfirmDesc: string;
+  cancel: string;
+  noAccountNeeded: string;
+  whyOtpDesc: string;
+  previouslyAgreed: string;
+  newlyProposed: string;
+  mutuallyAcceptedTitle: string;
+  mutuallyAcceptedDesc: string;
+  done: string;
 }

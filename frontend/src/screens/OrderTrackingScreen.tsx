@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   AlertCircle,
-  ChevronLeft,
   ChevronRight,
   Clock,
   CreditCard,
@@ -12,6 +11,15 @@ import {
   Truck,
   Upload,
 } from 'lucide-react';
+import {
+  ProgressBar,
+  ScreenHeader,
+  StatusBadge,
+  primaryText,
+  secondaryText,
+  subtleSurface,
+  surfaceCard,
+} from '../components/ui/Primitives';
 import { useZord } from '../store/ZordContext';
 import { TrackingTabId } from '../types/zord';
 import { formatINR } from '../utils/formatters';
@@ -48,133 +56,129 @@ export const OrderTrackingScreen: React.FC = () => {
 
   return (
     <div className="px-5 pt-4 pb-28 space-y-5 animate-fadeIn">
-      <div className="flex items-center justify-between">
-        <button
-          onClick={() => goTab('home')}
-          className={`w-10 h-10 rounded-full border flex items-center justify-center active:scale-95 transition ${
-            darkMode
-              ? 'bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800'
-              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-          }`}
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-        <div className="text-center">
-          <p className="text-[11px] font-semibold text-slate-400">#{activeOrder.code}</p>
+      <ScreenHeader
+        darkMode={darkMode}
+        onBack={() => goTab('home')}
+        subtitle={`#${activeOrder.code} · v${activeOrder.version}`}
+        rightSlot={
           <button
-            onClick={() => openRelationship(activeOrder.counterpartyId)}
-            className={`text-sm font-bold hover:underline flex items-center gap-1 ${
-              darkMode ? 'text-white' : 'text-slate-900'
+            type="button"
+            onClick={() => setScreen('share')}
+            aria-label="Share order link"
+            className={`w-10 h-10 rounded-full border flex items-center justify-center active:scale-95 transition ${
+              darkMode
+                ? 'bg-[#151D2E] border-[#232D42] text-[#8B8CF8] hover:bg-[#1C263B]'
+                : 'bg-white border-[#E6E9F2] text-[#5B5CE2] hover:bg-[#EEF0FF]/50'
             }`}
           >
-            <span>{activeOrder.counterpartyName}</span>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+            <Share2 className="w-4 h-4" />
           </button>
-        </div>
+        }
+      />
+
+      {/* Counterparty & Status Header */}
+      <div className="flex items-center justify-between gap-2">
         <button
-          onClick={() => setScreen('share')}
-          className={`w-10 h-10 rounded-full border flex items-center justify-center active:scale-95 transition ${
-            darkMode
-              ? 'bg-slate-900 border-slate-800 text-indigo-400 hover:bg-slate-800'
-              : 'bg-white border-slate-200 text-indigo-600 hover:bg-indigo-50'
-          }`}
-          title="Share order link"
+          type="button"
+          onClick={() => openRelationship(activeOrder.counterpartyId)}
+          className="text-left group flex items-center gap-1.5 min-w-0"
         >
-          <Share2 className="w-4 h-4" />
+          <h1
+            className={`text-xl font-bold tracking-tight truncate group-hover:underline ${primaryText(
+              darkMode
+            )}`}
+          >
+            {activeOrder.counterpartyName}
+          </h1>
+          <ChevronRight className={`w-4 h-4 shrink-0 ${secondaryText(darkMode)}`} />
         </button>
+        <StatusBadge
+          status={activeOrder.status}
+          label={activeOrder.statusLabel}
+          darkMode={darkMode}
+        />
       </div>
 
       {/* Current Order Position Card */}
-      <div
-        className={`rounded-3xl p-5 border shadow-xs space-y-4 ${
-          darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200/90'
-        }`}
-      >
+      <div className={`${surfaceCard(darkMode)} p-5 space-y-4`}>
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <span className={`text-[11px] font-bold uppercase tracking-wider ${secondaryText(darkMode)}`}>
             {t.currentOrderPosition}
+          </span>
+          <span className={`text-xs font-semibold tabular-nums ${secondaryText(darkMode)}`}>
+            {deliveryPercent}% {t.fulfilled}
           </span>
         </div>
 
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div
-            className={`rounded-2xl p-3 ${
-              darkMode ? 'bg-slate-800/80' : 'bg-[#FAF9F6]'
-            }`}
-          >
-            <p className="text-[11px] text-slate-500 font-medium">{t.totalQty}</p>
-            <p
-              className={`text-lg font-extrabold mt-0.5 ${
-                darkMode ? 'text-white' : 'text-slate-900'
-              }`}
-            >
+          <div className={`rounded-2xl p-3 border ${subtleSurface(darkMode)}`}>
+            <p className={`text-[11px] font-medium ${secondaryText(darkMode)}`}>{t.totalQty}</p>
+            <p className={`text-lg font-extrabold tabular-nums mt-0.5 ${primaryText(darkMode)}`}>
               {activeOrder.quantity}
             </p>
+            <p className={`text-[10px] ${secondaryText(darkMode)}`}>{activeOrder.unit}</p>
           </div>
-          <div className="rounded-2xl bg-emerald-500/10 p-3">
-            <p className="text-[11px] text-emerald-500 font-medium">{t.delivered}</p>
-            <p className="text-lg font-extrabold text-emerald-500 mt-0.5">
+          <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-3">
+            <p className="text-[11px] text-emerald-600 dark:text-emerald-300 font-medium">
+              {t.delivered}
+            </p>
+            <p className="text-lg font-extrabold tabular-nums text-emerald-600 dark:text-emerald-300 mt-0.5">
               {activeOrder.deliveredQty}
             </p>
+            <p className="text-[10px] text-emerald-600/75 dark:text-emerald-300/75">
+              {activeOrder.unit}
+            </p>
           </div>
-          <div className="rounded-2xl bg-amber-500/10 p-3">
-            <p className="text-[11px] text-amber-500 font-medium">{t.remaining}</p>
-            <p className="text-lg font-extrabold text-amber-500 mt-0.5">{remainingQty}</p>
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <div
-            className={`w-full h-2 rounded-full overflow-hidden ${
-              darkMode ? 'bg-slate-800' : 'bg-slate-100'
-            }`}
-          >
-            <div
-              className="h-full bg-indigo-600 rounded-full transition-all duration-300"
-              style={{ width: `${deliveryPercent}%` }}
-            />
-          </div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500">
-            <span>
-              {deliveryPercent}% {t.fulfilled}
-            </span>
-            <span>
-              {t.totalValue}:{' '}
-              <strong className={darkMode ? 'text-white' : 'text-slate-800'}>
-                {formatINR(activeOrder.total)}
-              </strong>
-            </span>
+          <div className="rounded-2xl bg-amber-500/10 border border-amber-500/20 p-3">
+            <p className="text-[11px] text-amber-600 dark:text-amber-300 font-medium">
+              {t.remaining}
+            </p>
+            <p className="text-lg font-extrabold tabular-nums text-amber-600 dark:text-amber-300 mt-0.5">
+              {remainingQty}
+            </p>
+            <p className="text-[10px] text-amber-600/75 dark:text-amber-300/75">
+              {activeOrder.unit}
+            </p>
           </div>
         </div>
 
+        <ProgressBar
+          percent={deliveryPercent}
+          darkMode={darkMode}
+          tone={deliveryPercent === 100 ? 'emerald' : 'indigo'}
+        />
+
+        {/* Financial Position */}
         <div
-          className={`rounded-2xl p-3.5 flex items-center justify-between ${
-            darkMode ? 'bg-slate-800/80' : 'bg-slate-50'
-          }`}
+          className={`rounded-2xl p-3.5 border flex items-center justify-between gap-2 ${subtleSurface(
+            darkMode
+          )}`}
         >
           <div>
-            <p className="text-[11px] font-medium text-slate-500">{t.outstandingAmount}</p>
-            <p
-              className={`text-lg font-extrabold ${
-                darkMode ? 'text-white' : 'text-slate-900'
-              }`}
-            >
+            <p className={`text-[11px] font-medium ${secondaryText(darkMode)}`}>
+              {t.outstandingAmount}
+            </p>
+            <p className={`text-lg font-extrabold tabular-nums ${primaryText(darkMode)}`}>
               {formatINR(outstandingAmt)}
             </p>
           </div>
-          <span className="text-xs font-semibold text-slate-400">
-            {formatINR(activeOrder.paidAmount)} {t.paid}
-          </span>
+          <div className="text-right">
+            <p className={`text-[11px] font-medium ${secondaryText(darkMode)}`}>{t.totalValue}</p>
+            <p className={`text-sm font-bold tabular-nums ${primaryText(darkMode)}`}>
+              {formatINR(activeOrder.total)}
+            </p>
+          </div>
         </div>
 
+        {/* Next Action Banner */}
         <div
           className={`rounded-2xl p-3 flex items-start gap-2.5 border ${
             darkMode
-              ? 'bg-indigo-950/40 border-indigo-900/60 text-indigo-200'
-              : 'bg-indigo-50/70 border-indigo-100 text-indigo-950'
+              ? 'bg-[#5B5CE2]/15 border-[#5B5CE2]/30 text-[#E0E2FE]'
+              : 'bg-[#EEF0FF]/70 border-[#DCE0FE] text-[#3E3FA8]'
           }`}
         >
-          <Clock className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+          <Clock className="w-4 h-4 text-[#5B5CE2] shrink-0 mt-0.5" />
           <p className="text-xs font-semibold leading-relaxed">{activeOrder.nextActionText}</p>
         </div>
       </div>
@@ -182,13 +186,11 @@ export const OrderTrackingScreen: React.FC = () => {
       {/* Pending Change Proposal Card */}
       {activeOrder.pendingProposal && (
         <div
-          className={`rounded-3xl p-4 border space-y-3 shadow-xs animate-fadeIn ${
-            darkMode
-              ? 'bg-amber-950/35 border-amber-800/70'
-              : 'bg-amber-50 border-amber-200'
+          className={`rounded-2xl p-4 border space-y-3 animate-fadeIn ${
+            darkMode ? 'bg-amber-950/25 border-amber-500/30' : 'bg-amber-50/80 border-amber-200'
           }`}
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span
               className={`inline-flex items-center gap-1.5 text-xs font-bold ${
                 darkMode ? 'text-amber-300' : 'text-amber-900'
@@ -197,7 +199,7 @@ export const OrderTrackingScreen: React.FC = () => {
               <AlertCircle className="w-4 h-4 text-amber-500" />
               Change proposed by {activeOrder.pendingProposal.proposedBy}
             </span>
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-200">
               {activeOrder.pendingProposal.status === 'countered'
                 ? 'Awaiting counterparty'
                 : 'Pending'}
@@ -205,31 +207,32 @@ export const OrderTrackingScreen: React.FC = () => {
           </div>
 
           <div
-            className={`rounded-2xl p-3 border text-xs space-y-1 ${
+            className={`rounded-xl p-3 border text-xs space-y-1 ${
               darkMode
-                ? 'bg-slate-900/90 border-amber-800/40 text-slate-200'
-                : 'bg-white border-amber-200/60 text-slate-800'
+                ? 'bg-[#151D2E] border-amber-500/20 text-[#F1F5F9]'
+                : 'bg-white border-amber-200/70 text-[#172033]'
             }`}
           >
             <p className="font-bold">
               Quantity: {activeOrder.pendingProposal.oldValue} →{' '}
-              <span className="text-indigo-500">
+              <span className="text-[#5B5CE2] dark:text-[#8B8CF8]">
                 {activeOrder.pendingProposal.newValue} {activeOrder.unit}
               </span>
             </p>
-            <p className="text-slate-500">
-              New total: <strong>{formatINR(activeOrder.pendingProposal.newTotal)}</strong>
+            <p className={secondaryText(darkMode)}>
+              New total:{' '}
+              <strong className="tabular-nums">
+                {formatINR(activeOrder.pendingProposal.newTotal)}
+              </strong>
             </p>
-            <p className="text-slate-500 italic">“{activeOrder.pendingProposal.reason}”</p>
+            <p className={`italic ${secondaryText(darkMode)}`}>
+              “{activeOrder.pendingProposal.reason}”
+            </p>
           </div>
 
           {activeOrder.pendingProposal.status === 'pending' && showCounterBox && (
-            <div
-              className={`rounded-2xl p-3 border space-y-2 ${
-                darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-              }`}
-            >
-              <label className="block text-[11px] font-bold text-slate-500">
+            <div className={`${surfaceCard(darkMode)} p-3 space-y-2`}>
+              <label className={`block text-[11px] font-bold ${secondaryText(darkMode)}`}>
                 Counter quantity ({activeOrder.unit})
               </label>
               <div className="flex gap-2">
@@ -238,16 +241,16 @@ export const OrderTrackingScreen: React.FC = () => {
                   min="1"
                   value={counterQty}
                   onChange={(e) => setCounterQty(e.target.value)}
-                  className={`flex-1 px-3 py-2 rounded-xl border text-sm font-bold ${
+                  className={`flex-1 px-3 py-2 rounded-xl border text-sm font-bold tabular-nums focus:outline-none focus:border-[#5B5CE2] ${
                     darkMode
-                      ? 'bg-slate-800 border-slate-700 text-white'
-                      : 'bg-slate-50 border-slate-200 text-slate-900'
+                      ? 'bg-[#1C263B] border-[#27334D] text-white'
+                      : 'bg-[#F8F9FC] border-[#E6E9F2] text-[#172033]'
                   }`}
                 />
                 <button
                   type="button"
                   onClick={handleSendCounterProposal}
-                  className="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold"
+                  className="px-3.5 py-2 rounded-xl bg-[#5B5CE2] text-white text-xs font-bold"
                 >
                   Send counter
                 </button>
@@ -272,8 +275,8 @@ export const OrderTrackingScreen: React.FC = () => {
                 }}
                 className={`py-2.5 px-2 rounded-xl border text-xs font-bold transition active:scale-95 ${
                   darkMode
-                    ? 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700'
-                    : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200'
+                    ? 'bg-[#151D2E] hover:bg-[#1C263B] text-[#F1F5F9] border-[#232D42]'
+                    : 'bg-white hover:bg-[#F8F9FC] text-[#172033] border-[#E6E9F2]'
                 }`}
               >
                 Counter
@@ -283,8 +286,8 @@ export const OrderTrackingScreen: React.FC = () => {
                 onClick={handleRejectProposal}
                 className={`py-2.5 px-2 rounded-xl border text-xs font-bold transition active:scale-95 ${
                   darkMode
-                    ? 'bg-slate-900 hover:bg-rose-950/50 text-rose-400 border-rose-900/60'
-                    : 'bg-white hover:bg-rose-50 text-rose-600 border-rose-200'
+                    ? 'bg-[#151D2E] hover:bg-rose-950/40 text-rose-400 border-[#232D42]'
+                    : 'bg-white hover:bg-rose-50 text-rose-600 border-[#E6E9F2]'
                 }`}
               >
                 Reject
@@ -298,11 +301,12 @@ export const OrderTrackingScreen: React.FC = () => {
         </div>
       )}
 
+      {/* Primary Action Row */}
       <div className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
           onClick={() => setShowDeliverySheet(true)}
-          className="py-3 px-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95"
+          className="py-3.5 px-3.5 rounded-2xl bg-[#5B5CE2] hover:bg-[#4B4CD4] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95"
         >
           <Truck className="w-4 h-4" />
           <span>{t.logDelivery}</span>
@@ -310,20 +314,21 @@ export const OrderTrackingScreen: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowPaymentSheet(true)}
-          className={`py-3 px-3.5 rounded-2xl border text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95 ${
+          className={`py-3.5 px-3.5 rounded-2xl border text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95 ${
             darkMode
-              ? 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800'
-              : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200'
+              ? 'bg-[#151D2E] hover:bg-[#1C263B] text-[#F1F5F9] border-[#232D42]'
+              : 'bg-white hover:bg-[#F8F9FC] text-[#172033] border-[#E6E9F2]'
           }`}
         >
-          <CreditCard className="w-4 h-4 text-indigo-500" />
+          <CreditCard className="w-4 h-4 text-[#5B5CE2]" />
           <span>{t.recordPayment}</span>
         </button>
       </div>
 
+      {/* Segmented Tabs */}
       <div
         className={`flex rounded-2xl p-1 border ${
-          darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-100/90 border-slate-200/60'
+          darkMode ? 'bg-[#151D2E] border-[#232D42]' : 'bg-[#EEF1F7] border-[#E6E9F2]'
         }`}
       >
         {(
@@ -340,9 +345,9 @@ export const OrderTrackingScreen: React.FC = () => {
             className={`flex-1 py-2 rounded-xl text-xs font-bold transition ${
               trackingTab === tab.id
                 ? darkMode
-                  ? 'bg-slate-800 text-white shadow-2xs'
-                  : 'bg-white text-slate-900 shadow-2xs'
-                : 'text-slate-500 hover:text-slate-300'
+                  ? 'bg-[#1C263B] text-white shadow-2xs'
+                  : 'bg-white text-[#172033] shadow-2xs'
+                : secondaryText(darkMode)
             }`}
           >
             {tab.label}
@@ -352,54 +357,42 @@ export const OrderTrackingScreen: React.FC = () => {
 
       {trackingTab === 'overview' && (
         <div className="space-y-4">
-          <div
-            className={`rounded-2xl p-4 border space-y-2.5 text-xs ${
-              darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200/80'
-            }`}
-          >
-            <h3 className={`font-bold text-sm ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-              {t.orderDetails}
-            </h3>
-            <div className="flex justify-between">
-              <span className="text-slate-500">{t.product}</span>
-              <span className={`font-semibold ${darkMode ? 'text-slate-200' : 'text-slate-900'}`}>
-                {activeOrder.product}
-              </span>
+          <div className={`${surfaceCard(darkMode)} p-4 space-y-2.5 text-xs`}>
+            <h3 className={`font-bold text-sm ${primaryText(darkMode)}`}>{t.orderDetails}</h3>
+            <div className="flex justify-between gap-2">
+              <span className={secondaryText(darkMode)}>{t.product}</span>
+              <span className={`font-semibold ${primaryText(darkMode)}`}>{activeOrder.product}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">{t.rate}</span>
-              <span className={`font-semibold ${darkMode ? 'text-slate-200' : 'text-slate-900'}`}>
+            <div className="flex justify-between gap-2">
+              <span className={secondaryText(darkMode)}>{t.rate}</span>
+              <span className={`font-semibold tabular-nums ${primaryText(darkMode)}`}>
                 {formatINR(activeOrder.rate)} {t.perBag}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">{t.delivery}</span>
-              <span className={`font-semibold ${darkMode ? 'text-slate-200' : 'text-slate-900'}`}>
+            <div className="flex justify-between gap-2">
+              <span className={secondaryText(darkMode)}>{t.delivery}</span>
+              <span className={`font-semibold ${primaryText(darkMode)}`}>
                 {activeOrder.deliveryDate}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">{t.paymentTerms}</span>
-              <span className={`font-semibold ${darkMode ? 'text-slate-200' : 'text-slate-900'}`}>
+            <div className="flex justify-between gap-2">
+              <span className={secondaryText(darkMode)}>{t.paymentTerms}</span>
+              <span className={`font-semibold text-right ${primaryText(darkMode)}`}>
                 {activeOrder.paymentTerms}
               </span>
             </div>
           </div>
 
-          <div
-            className={`rounded-2xl p-4 border space-y-3 ${
-              darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200/80'
-            }`}
-          >
+          <div className={`${surfaceCard(darkMode)} p-4 space-y-3`}>
             <div className="flex items-center justify-between">
-              <h3 className={`font-bold text-sm ${darkMode ? 'text-white' : 'text-slate-900'}`}>
+              <h3 className={`font-bold text-sm ${primaryText(darkMode)}`}>
                 {t.evidenceAndAttachments}
               </h3>
               <button
                 type="button"
                 onClick={() => evidenceInputRef.current?.click()}
                 className={`text-xs font-bold flex items-center gap-1 ${
-                  darkMode ? 'text-indigo-400' : 'text-indigo-600'
+                  darkMode ? 'text-[#8B8CF8]' : 'text-[#5B5CE2]'
                 }`}
               >
                 <Upload className="w-3.5 h-3.5" /> {t.add}
@@ -413,7 +406,7 @@ export const OrderTrackingScreen: React.FC = () => {
               onChange={handleEvidenceUpload}
             />
             {activeOrder.evidence.length === 0 ? (
-              <p className="text-xs text-slate-400">
+              <p className={`text-xs ${secondaryText(darkMode)}`}>
                 No delivery photos or challans uploaded yet.
               </p>
             ) : (
@@ -421,21 +414,19 @@ export const OrderTrackingScreen: React.FC = () => {
                 {activeOrder.evidence.map((ev) => (
                   <div
                     key={ev.id}
-                    className={`flex items-center justify-between p-2.5 rounded-xl text-xs ${
-                      darkMode ? 'bg-slate-800/80' : 'bg-slate-50'
-                    }`}
+                    className={`flex items-center justify-between p-2.5 rounded-xl border text-xs ${subtleSurface(
+                      darkMode
+                    )}`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <FileCheck className="w-4 h-4 text-indigo-500 shrink-0" />
-                      <span
-                        className={`font-semibold truncate ${
-                          darkMode ? 'text-slate-200' : 'text-slate-800'
-                        }`}
-                      >
+                      <FileCheck className="w-4 h-4 text-[#5B5CE2] shrink-0" />
+                      <span className={`font-semibold truncate ${primaryText(darkMode)}`}>
                         {ev.name}
                       </span>
                     </div>
-                    <span className="text-[11px] text-slate-400 shrink-0 ml-2">{ev.time}</span>
+                    <span className={`text-[11px] shrink-0 ml-2 ${secondaryText(darkMode)}`}>
+                      {ev.time}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -446,73 +437,55 @@ export const OrderTrackingScreen: React.FC = () => {
 
       {trackingTab === 'deliveries' && (
         <div className="space-y-4">
-          <div
-            className={`rounded-2xl p-4 border space-y-2.5 ${
-              darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200/80'
-            }`}
-          >
-            <h3 className={`font-bold text-sm ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-              {t.deliveryUpdates}
-            </h3>
+          <div className={`${surfaceCard(darkMode)} p-4 space-y-2.5`}>
+            <h3 className={`font-bold text-sm ${primaryText(darkMode)}`}>{t.deliveryUpdates}</h3>
             {activeOrder.deliveries.length === 0 ? (
-              <p className="text-xs text-slate-400">No deliveries logged yet.</p>
+              <p className={`text-xs ${secondaryText(darkMode)}`}>No deliveries logged yet.</p>
             ) : (
               activeOrder.deliveries.map((d) => (
                 <div
                   key={d.id}
-                  className={`p-3 rounded-xl flex items-start justify-between gap-2 ${
-                    darkMode ? 'bg-slate-800/80' : 'bg-[#FAF9F6]'
-                  }`}
+                  className={`p-3 rounded-xl border flex items-start justify-between gap-2 ${subtleSurface(
+                    darkMode
+                  )}`}
                 >
                   <div>
-                    <p
-                      className={`text-xs font-bold ${
-                        darkMode ? 'text-white' : 'text-slate-900'
-                      }`}
-                    >
+                    <p className={`text-xs font-bold ${primaryText(darkMode)}`}>
                       +{d.qty} {activeOrder.unit} delivered
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">{d.note}</p>
+                    <p className={`text-[11px] mt-0.5 ${secondaryText(darkMode)}`}>{d.note}</p>
                   </div>
-                  <span className="text-[11px] text-slate-400 shrink-0">{d.date}</span>
+                  <span className={`text-[11px] shrink-0 ${secondaryText(darkMode)}`}>{d.date}</span>
                 </div>
               ))
             )}
           </div>
 
-          <div
-            className={`rounded-2xl p-4 border space-y-2.5 ${
-              darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200/80'
-            }`}
-          >
-            <h3 className={`font-bold text-sm ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-              {t.paymentStatus}
-            </h3>
+          <div className={`${surfaceCard(darkMode)} p-4 space-y-2.5`}>
+            <h3 className={`font-bold text-sm ${primaryText(darkMode)}`}>{t.paymentStatus}</h3>
             <div className="flex justify-between text-xs">
-              <span className="text-slate-500">{t.paid}</span>
-              <span className="font-bold text-emerald-500">
+              <span className={secondaryText(darkMode)}>{t.paid}</span>
+              <span className="font-bold tabular-nums text-emerald-500">
                 {formatINR(activeOrder.paidAmount)}
               </span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-slate-500">{t.outstandingAmount}</span>
-              <span className="font-bold text-amber-500">{formatINR(outstandingAmt)}</span>
+              <span className={secondaryText(darkMode)}>{t.outstandingAmount}</span>
+              <span className="font-bold tabular-nums text-amber-500">
+                {formatINR(outstandingAmt)}
+              </span>
             </div>
             {activeOrder.payments.map((p) => (
               <div
                 key={p.id}
-                className={`p-2.5 rounded-xl flex items-center justify-between text-xs ${
-                  darkMode ? 'bg-slate-800/80' : 'bg-slate-50'
-                }`}
+                className={`p-2.5 rounded-xl border flex items-center justify-between text-xs ${subtleSurface(
+                  darkMode
+                )}`}
               >
-                <span
-                  className={`font-semibold ${
-                    darkMode ? 'text-slate-200' : 'text-slate-800'
-                  }`}
-                >
+                <span className={`font-semibold tabular-nums ${primaryText(darkMode)}`}>
                   {formatINR(p.amount)} · {p.method}
                 </span>
-                <span className="text-[11px] text-slate-400">{p.date}</span>
+                <span className={`text-[11px] ${secondaryText(darkMode)}`}>{p.date}</span>
               </div>
             ))}
           </div>
@@ -520,37 +493,38 @@ export const OrderTrackingScreen: React.FC = () => {
       )}
 
       {trackingTab === 'history' && (
-        <div
-          className={`rounded-2xl p-4 border space-y-3 ${
-            darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200/80'
-          }`}
-        >
-          <h3 className={`font-bold text-sm ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-            {t.agreementHistory}
-          </h3>
-          <div className="space-y-3">
-            {activeOrder.history.map((h) => (
-              <div key={h.id} className="flex items-start gap-3">
+        <div className={`${surfaceCard(darkMode)} p-4 space-y-3`}>
+          <h3 className={`font-bold text-sm ${primaryText(darkMode)}`}>{t.agreementHistory}</h3>
+          <div className="relative space-y-4 pl-1">
+            {activeOrder.history.map((h, idx) => (
+              <div key={h.id} className="relative flex items-start gap-3">
+                {idx < activeOrder.history.length - 1 && (
+                  <div
+                    className={`absolute left-[13px] top-7 bottom-[-16px] w-px ${
+                      darkMode ? 'bg-[#232D42]' : 'bg-[#E6E9F2]'
+                    }`}
+                  />
+                )}
                 <div
-                  className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                  className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 z-10 ${
                     h.immutable
                       ? 'bg-emerald-500/15 text-emerald-500'
                       : darkMode
-                      ? 'bg-slate-800 text-slate-300'
-                      : 'bg-slate-100 text-slate-600'
+                      ? 'bg-[#1C263B] text-[#94A3B8]'
+                      : 'bg-[#F3F5FA] text-[#718096]'
                   }`}
                 >
-                  {h.immutable ? <Lock className="w-3.5 h-3.5" /> : <History className="w-3.5 h-3.5" />}
+                  {h.immutable ? (
+                    <Lock className="w-3.5 h-3.5" />
+                  ) : (
+                    <History className="w-3.5 h-3.5" />
+                  )}
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p
-                    className={`text-xs font-bold ${
-                      darkMode ? 'text-slate-100' : 'text-slate-900'
-                    }`}
-                  >
+                <div className="flex-1 min-w-0 pt-0.5">
+                  <p className={`text-xs font-bold leading-snug ${primaryText(darkMode)}`}>
                     {h.title}
                   </p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className={`text-[11px] mt-0.5 ${secondaryText(darkMode)}`}>
                     v{h.version} · {h.time}
                   </p>
                 </div>

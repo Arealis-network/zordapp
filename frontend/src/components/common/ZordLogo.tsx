@@ -12,7 +12,7 @@ export const ZordLogo: React.FC<ZordLogoProps> = ({ size = 'md', dark = false })
       <div
         className={`${
           isSmall ? 'w-8 h-8 rounded-xl' : 'w-9 h-9 rounded-2xl'
-        } bg-gradient-to-br from-indigo-500 via-indigo-600 to-blue-700 flex items-center justify-center shadow-sm shadow-indigo-600/25 ring-1 ring-inset ring-white/20 shrink-0`}
+        } bg-[#5B5CE2] flex items-center justify-center shadow-sm shadow-[#5B5CE2]/25 ring-1 ring-inset ring-white/20 shrink-0`}
       >
         <svg
           viewBox="0 0 28 28"

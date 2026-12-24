@@ -1,9 +1,45 @@
 @import "tailwindcss";
 
+@layer base {
+  :root {
+    --zord-bg: #F8F9FC;
+    --zord-surface: #FFFFFF;
+    --zord-surface-subtle: #F3F5FA;
+    --zord-text: #172033;
+    --zord-text-secondary: #718096;
+    --zord-accent: #5B5CE2;
+    --zord-accent-hover: #4B4CD4;
+    --zord-accent-soft: #EEF0FF;
+    --zord-border: #E6E9F2;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
     transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
   }
   to {
     opacity: 1;
@@ -72,7 +108,11 @@
 }
 
 .animate-fadeIn {
-  animation: fadeIn 0.22s ease-out forwards;
+  animation: fadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-sheetUp {
+  animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-genieEmerge {
@@ -91,4 +131,16 @@
 
 .animate-pillPop {
   animation: pillPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fadeIn,
+  .animate-sheetUp,
+  .animate-genieEmerge,
+  .animate-genieSuction,
+  .animate-scanBeam,
+  .animate-pillPop {
+    animation: none !important;
+    transition: none !important;
+  }
 }
