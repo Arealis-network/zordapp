@@ -1,11 +1,12 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
 import { primaryText, secondaryBtn, secondaryText } from '../../components/ui/Primitives';
+import { localizeActivity, localizeNextAction } from '../../i18n/localizeData';
 import { useZord } from '../../store/ZordContext';
 import { formatINR } from '../../utils/formatters';
 
 export const ActivityTab: React.FC = () => {
-  const { darkMode, t, orders, activities, openOrderTracking } = useZord();
+  const { darkMode, language, t, orders, activities, openOrderTracking } = useZord();
 
   const waitingOrders = orders.filter(
     (o) => o.status === 'change_proposed' || o.status === 'locked_pending_recipient'
@@ -57,7 +58,7 @@ export const ActivityTab: React.FC = () => {
                 </div>
                 <p className="text-[11px] font-bold flex items-center gap-1.5 text-[#A8281A] dark:text-[#E87C6E]">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>{order.nextActionText}</span>
+                  <span>{localizeNextAction(order, language)}</span>
                 </p>
                 <button
                   type="button"
@@ -77,24 +78,29 @@ export const ActivityTab: React.FC = () => {
           darkMode ? 'divide-[#2A2F3F]' : 'divide-[#D9DCE6]'
         }`}
       >
-        {activities.map((act) => (
-          <button
-            key={act.id}
-            type="button"
-            onClick={() => act.orderId && openOrderTracking(act.orderId)}
-            className="w-full text-left py-3.5 flex items-start justify-between gap-3 group"
-          >
-            <div className="min-w-0">
-              <p className={`text-xs font-extrabold group-hover:underline ${primaryText(darkMode)}`}>
-                {act.title}
-              </p>
-              <p className={`text-[11px] mt-0.5 ${secondaryText(darkMode)}`}>{act.subtitle}</p>
-            </div>
-            <span className={`text-[11px] font-semibold shrink-0 ${secondaryText(darkMode)}`}>
-              {act.time}
-            </span>
-          </button>
-        ))}
+        {activities.map((act) => {
+          const localized = localizeActivity(act, language);
+          return (
+            <button
+              key={act.id}
+              type="button"
+              onClick={() => act.orderId && openOrderTracking(act.orderId)}
+              className="w-full text-left py-3.5 flex items-start justify-between gap-3 group"
+            >
+              <div className="min-w-0">
+                <p className={`text-xs font-extrabold group-hover:underline ${primaryText(darkMode)}`}>
+                  {localized.title}
+                </p>
+                <p className={`text-[11px] mt-0.5 ${secondaryText(darkMode)}`}>
+                  {localized.subtitle}
+                </p>
+              </div>
+              <span className={`text-[11px] font-semibold shrink-0 ${secondaryText(darkMode)}`}>
+                {localized.time}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

@@ -60,7 +60,7 @@ export const LogDeliverySheet: React.FC = () => {
           </div>
           <div>
             <label className={`block text-xs font-bold mb-1.5 ${secondaryText(darkMode)}`}>
-              Note / challan ref
+              {t.noteOrChallanRef}
             </label>
             <input
               type="text"
@@ -74,7 +74,7 @@ export const LogDeliverySheet: React.FC = () => {
             />
           </div>
           <button type="submit" className={`w-full py-3.5 text-sm ${primaryBtn()}`}>
-            Save delivery update
+            {t.saveDeliveryUpdate}
           </button>
         </form>
       </div>

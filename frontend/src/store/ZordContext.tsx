@@ -343,8 +343,8 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
           } else if (remote.mutuallyAccepted && !prev.mutuallyAccepted) {
             notifyBuyer(
               remote.id,
-              `${remote.counterpartyName} accepted #${remote.code}`,
-              `Version ${remote.version} locked as shared record`,
+              `Order confirmed — ${remote.counterpartyName} accepted #${remote.code}`,
+              'Both sides agreed',
               'accept',
               'success'
             );
@@ -473,7 +473,7 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
       lockedVersion: 1,
       mutuallyAccepted: false,
       status: 'locked_pending_recipient',
-      statusLabel: 'Version 1 locked · Awaiting confirmation',
+      statusLabel: 'Awaiting confirmation',
       nextActionText: `Share link with ${draftOrder.counterpartyName} to confirm`,
       deliveredQty: 0,
       paidAmount: 0,
@@ -496,7 +496,7 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
         {
           id: 'h-' + Date.now(),
           version: 1,
-          title: 'Version 1 locked by Rahul Enterprises',
+          title: 'Order created by Rahul Enterprises',
           time: 'Just now',
           immutable: true,
         },
@@ -514,7 +514,7 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
       {
         id: 'act-' + Date.now(),
         orderId: newId,
-        title: `Version 1 locked for ${createdOrder.counterpartyName}`,
+        title: `Order ready for ${createdOrder.counterpartyName}`,
         subtitle: `${createdOrder.quantity} ${createdOrder.product} · ${formatINR(total)}`,
         time: 'Just now',
         type: 'lock',
@@ -600,7 +600,7 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
         statusLabel:
           o.deliveredQty > 0
             ? 'Delivery in progress'
-            : `Version ${o.version} — Accepted by both parties`,
+            : 'Confirmed by both sides',
         nextActionText:
           o.deliveredQty > 0
             ? 'Waiting for supplier to confirm the remaining delivery.'
@@ -612,7 +612,7 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
               {
                 id: 'h-' + Date.now(),
                 version: o.version,
-                title: `Version ${o.version} — Accepted by both parties`,
+                title: 'Confirmed by both sides',
                 time: 'Just now',
                 immutable: true,
               },
@@ -625,7 +625,7 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
         id: 'act-' + Date.now(),
         orderId: activeOrder.id,
         title: `Order mutually accepted with ${activeOrder.counterpartyName}`,
-        subtitle: `Version ${activeOrder.version} locked as shared record`,
+        subtitle: 'Order confirmed by both sides',
         time: 'Just now',
         type: 'accept',
       },
@@ -633,7 +633,7 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
     ]);
 
     setScreen('recipient_order');
-    showToast(`Version ${activeOrder.version} — Accepted by both parties`, 'success');
+    showToast('Order confirmed by both sides', 'success');
   };
 
   const handleSubmitProposal = (e: React.FormEvent) => {
@@ -698,15 +698,15 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
         lockedVersion: nextVer,
         mutuallyAccepted: true,
         status: 'mutually_accepted',
-        statusLabel: `Version ${nextVer} locked`,
-        nextActionText: `Version ${nextVer} locked & mutually accepted.`,
+        statusLabel: 'Order updated',
+        nextActionText: 'Updated order confirmed by both sides.',
         pendingProposal: null,
         history: [
           ...o.history,
           {
             id: 'h-' + Date.now(),
             version: nextVer,
-            title: `Version ${nextVer} locked — Quantity updated to ${updatedQty} ${o.unit}`,
+            title: `Order updated — Quantity changed to ${updatedQty} ${o.unit}`,
             time: 'Just now',
             immutable: true,
           },
@@ -714,29 +714,29 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
     });
     setShowCounterBox(false);
-    showToast(`Change accepted — Version ${nextVer} locked`, 'success');
+    showToast('Change accepted — order updated', 'success');
   };
 
   const handleRejectProposal = () => {
     mutateActiveOrder((o) => ({
       ...o,
       status: 'mutually_accepted',
-      statusLabel: `Version ${o.version} — Accepted by both parties`,
-      nextActionText: `Version ${o.version} remains active. Proposal declined.`,
+      statusLabel: 'Confirmed by both sides',
+      nextActionText: 'Original order remains active. Request declined.',
       pendingProposal: null,
       history: [
         ...o.history,
         {
           id: 'h-' + Date.now(),
           version: o.version,
-          title: `Proposal rejected — Version ${o.version} terms kept`,
+          title: 'Request declined — original order kept',
           time: 'Just now',
           immutable: false,
         },
       ],
     }));
     setShowCounterBox(false);
-    showToast(`Proposal rejected. Version ${activeOrder.version} unchanged.`, 'dark');
+    showToast('Request declined. Original order unchanged.', 'dark');
   };
 
   const handleSendCounterProposal = () => {

@@ -41,7 +41,7 @@ export const RecordPaymentSheet: React.FC = () => {
         <form onSubmit={handleAddPayment} className="space-y-3">
           <div>
             <label className={`block text-xs font-bold mb-1.5 ${secondaryText(darkMode)}`}>
-              Amount (₹)
+              {t.amountRupees}
             </label>
             <input
               type="number"
@@ -56,7 +56,7 @@ export const RecordPaymentSheet: React.FC = () => {
             />
           </div>
           <button type="submit" className={`w-full py-3.5 text-sm ${primaryBtn()}`}>
-            Record payment
+            {t.recordPaymentBtn}
           </button>
         </form>
       </div>

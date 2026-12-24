@@ -16,12 +16,18 @@ import {
   secondaryText,
   subtleSurface,
 } from '../../components/ui/Primitives';
+import {
+  localizeDeliveryDate,
+  localizePaymentTerms,
+  localizeProduct,
+} from '../../i18n/localizeData';
 import { useZord } from '../../store/ZordContext';
 import { formatINR } from '../../utils/formatters';
 
 export const RecipientOrderScreen: React.FC = () => {
   const {
     darkMode,
+    language,
     t,
     activeOrder,
     proposalSentBanner,
@@ -45,8 +51,8 @@ export const RecipientOrderScreen: React.FC = () => {
         }`}
       >
         <ZordLogo size="sm" dark={darkMode} />
-        <span className="text-[14px] font-extrabold text-[#A8281A] dark:text-[#E87C6E]">
-          #{activeOrder.code} · v{activeOrder.version}
+        <span className="text-[15px] font-extrabold text-[#A8281A] dark:text-[#E87C6E]">
+          #{activeOrder.code}
         </span>
       </div>
 
@@ -88,10 +94,8 @@ export const RecipientOrderScreen: React.FC = () => {
           }`}
         >
           <Lock className="w-4 h-4 shrink-0 mt-0.5" />
-          <div className="text-xs space-y-0.5">
-            <p className="font-extrabold">
-              Version {activeOrder.lockedVersion} — {t.mutuallyAcceptedTitle}
-            </p>
+          <div className="text-[13px] space-y-0.5">
+            <p className="font-extrabold">{t.mutuallyAcceptedTitle}</p>
             <p className="opacity-90">{t.mutuallyAcceptedDesc}</p>
           </div>
         </div>
@@ -106,19 +110,19 @@ export const RecipientOrderScreen: React.FC = () => {
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#A8281A] dark:text-[#E87C6E]">
               <AlertCircle className="w-4 h-4" />
-              Counter-offer from {activeOrder.buyerName}
+              {t.counterOfferFrom} {activeOrder.buyerName}
             </span>
           </div>
 
           <div className={`rounded-lg p-3 border text-xs space-y-1 ${subtleSurface(darkMode)}`}>
             <p className={`font-extrabold ${primaryText(darkMode)}`}>
-              Proposed Quantity: {activeOrder.pendingProposal.oldValue} →{' '}
+              {t.proposedQuantity}: {activeOrder.pendingProposal.oldValue} →{' '}
               <span className="text-[#282D86] dark:text-[#9BA1F7]">
                 {activeOrder.pendingProposal.newValue} {activeOrder.unit}
               </span>
             </p>
             <p className={secondaryText(darkMode)}>
-              New total:{' '}
+              {t.newTotal}:{' '}
               <strong className="tabular-nums">
                 {formatINR(activeOrder.pendingProposal.newTotal)}
               </strong>
@@ -134,7 +138,7 @@ export const RecipientOrderScreen: React.FC = () => {
               onClick={handleAcceptProposal}
               className="py-2.5 px-2 rounded-lg bg-[#282D86] hover:bg-[#1F236B] text-white text-xs font-bold transition"
             >
-              Accept
+              {t.accept}
             </button>
             <button
               type="button"
@@ -145,14 +149,14 @@ export const RecipientOrderScreen: React.FC = () => {
               }}
               className={`py-2.5 px-2 text-xs ${secondaryBtn(darkMode)}`}
             >
-              Counter
+              {t.counter}
             </button>
             <button
               type="button"
               onClick={handleRejectProposal}
               className="py-2.5 px-2 rounded-lg border border-[#A8281A] text-[#A8281A] dark:text-[#E87C6E] text-xs font-bold transition"
             >
-              Decline
+              {t.decline}
             </button>
           </div>
         </div>
@@ -162,11 +166,8 @@ export const RecipientOrderScreen: React.FC = () => {
         <div className={`rounded-lg border p-3.5 flex items-center gap-2.5 ${subtleSurface(darkMode)}`}>
           <Clock className="w-4 h-4 text-[#282D86] dark:text-[#9BA1F7] shrink-0" />
           <div className="text-xs">
-            <p className={`font-bold ${primaryText(darkMode)}`}>
-              Your change request ({activeOrder.pendingProposal.newValue} {activeOrder.unit}) is
-              with {activeOrder.buyerName}.
-            </p>
-            <p className={secondaryText(darkMode)}>Waiting for their response…</p>
+            <p className={`font-bold ${primaryText(darkMode)}`}>{t.changeRequestWith}</p>
+            <p className={secondaryText(darkMode)}>{t.waitingForReply}</p>
           </div>
         </div>
       )}
@@ -177,17 +178,17 @@ export const RecipientOrderScreen: React.FC = () => {
           <p className={`text-[11px] font-bold uppercase tracking-wider ${secondaryText(darkMode)}`}>
             {t.orderFrom} {activeOrder.buyerName}
           </p>
-          <h1 className={`text-[24px] leading-[1.16] font-extrabold tracking-[-0.025em] mt-1 ${primaryText(darkMode)}`}>
-            {activeOrder.quantity} {activeOrder.product}
+          <h1 className={`text-[26px] leading-[1.18] font-extrabold tracking-[-0.025em] mt-1 ${primaryText(darkMode)}`}>
+            {activeOrder.quantity} {localizeProduct(activeOrder.product, language)}
           </h1>
         </div>
 
         <div
-          className={`divide-y ${
+          className={`divide-y text-[14px] ${
             darkMode ? 'divide-[#2A2F3F]' : 'divide-[#D9DCE6]'
           }`}
         >
-          <div className="py-3 flex justify-between gap-2 text-[13px]">
+          <div className="py-3 flex justify-between gap-2">
             <span className={secondaryText(darkMode)}>{t.price}</span>
             <span className={`font-extrabold tabular-nums ${primaryText(darkMode)}`}>
               {formatINR(activeOrder.rate)} {t.perBag}
@@ -195,12 +196,14 @@ export const RecipientOrderScreen: React.FC = () => {
           </div>
           <div className="py-3 flex justify-between gap-2 text-[13px]">
             <span className={secondaryText(darkMode)}>{t.deliveryTerms}</span>
-            <span className={`font-extrabold ${primaryText(darkMode)}`}>{activeOrder.deliveryDate}</span>
+            <span className={`font-extrabold ${primaryText(darkMode)}`}>
+              {localizeDeliveryDate(activeOrder.deliveryDate, language)}
+            </span>
           </div>
           <div className="py-3 flex justify-between gap-2 text-[13px]">
             <span className={secondaryText(darkMode)}>{t.payment}</span>
             <span className={`font-extrabold text-right ${primaryText(darkMode)}`}>
-              {activeOrder.paymentTerms}
+              {localizePaymentTerms(activeOrder.paymentTerms, language)}
             </span>
           </div>
           <div

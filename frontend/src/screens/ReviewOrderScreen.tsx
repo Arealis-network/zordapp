@@ -69,7 +69,7 @@ export const ReviewOrderScreen: React.FC = () => {
       <ScreenHeader
         darkMode={darkMode}
         onBack={() => setScreen('create')}
-        backLabel="Back"
+        backLabel={t.back}
         rightSlot={
           <span className="text-[13px] font-extrabold text-[#A8281A] dark:text-[#E87C6E]">
             {t.step2of3}

@@ -141,7 +141,7 @@ export const RecipientOtpScreen: React.FC = () => {
           darkMode ? 'text-[#9BA1F7]' : 'text-[#282D86]'
         }`}
       >
-        Skip OTP & jump straight to shared order →
+        {t.skipOtpJump}
       </button>
     </div>
   );

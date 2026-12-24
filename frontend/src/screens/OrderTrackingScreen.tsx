@@ -14,6 +14,7 @@ import {
   ProgressBar,
   ScreenHeader,
   StatusBadge,
+  getLocalizedStatusLabel,
   primaryBtn,
   primaryText,
   secondaryBtn,
@@ -21,6 +22,15 @@ import {
   subtleSurface,
   surfaceCard,
 } from '../components/ui/Primitives';
+import {
+  localizeDeliveryDate,
+  localizeHistoryTitle,
+  localizeNextAction,
+  localizePaymentTerms,
+  localizeProduct,
+  localizeTimeLabel,
+  localizeUnit,
+} from '../i18n/localizeData';
 import { useZord } from '../store/ZordContext';
 import { TrackingTabId } from '../types/zord';
 import { formatINR } from '../utils/formatters';
@@ -28,6 +38,7 @@ import { formatINR } from '../utils/formatters';
 export const OrderTrackingScreen: React.FC = () => {
   const {
     darkMode,
+    language,
     t,
     activeOrder,
     goTab,
@@ -60,7 +71,8 @@ export const OrderTrackingScreen: React.FC = () => {
       <ScreenHeader
         darkMode={darkMode}
         onBack={() => goTab('home')}
-        backLabel="Back"
+        backLabel={t.back}
+        subtitle={`#${activeOrder.code}`}
         rightSlot={
           <div className="flex items-center gap-2.5">
             <span className="text-[15px] font-extrabold text-[#A8281A] dark:text-[#E87C6E]">
@@ -91,7 +103,7 @@ export const OrderTrackingScreen: React.FC = () => {
             className="text-left group flex items-center gap-1 min-w-0"
           >
             <h1
-              className={`text-[24px] leading-[1.16] font-extrabold tracking-[-0.025em] truncate group-hover:underline ${primaryText(
+              className={`text-[26px] leading-[1.18] font-extrabold tracking-[-0.025em] truncate group-hover:underline ${primaryText(
                 darkMode
               )}`}
             >
@@ -101,7 +113,7 @@ export const OrderTrackingScreen: React.FC = () => {
           </button>
           <StatusBadge
             status={activeOrder.status}
-            label={activeOrder.statusLabel}
+            label={getLocalizedStatusLabel(activeOrder.status, t)}
             darkMode={darkMode}
           />
         </div>
@@ -195,7 +207,7 @@ export const OrderTrackingScreen: React.FC = () => {
         <div className={`rounded-lg p-3 flex items-start gap-2.5 border ${subtleSurface(darkMode)}`}>
           <Clock className="w-4 h-4 text-[#282D86] dark:text-[#9BA1F7] shrink-0 mt-0.5" />
           <p className={`text-xs font-bold leading-relaxed ${primaryText(darkMode)}`}>
-            {activeOrder.nextActionText}
+            {localizeNextAction(activeOrder, language)}
           </p>
         </div>
       </div>
@@ -210,24 +222,24 @@ export const OrderTrackingScreen: React.FC = () => {
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#A8281A] dark:text-[#E87C6E]">
               <AlertCircle className="w-4 h-4" />
-              Change proposed by {activeOrder.pendingProposal.proposedBy}
+              {t.changeProposedBy} {activeOrder.pendingProposal.proposedBy}
             </span>
             <span className="text-[11px] font-bold text-[#A8281A] dark:text-[#E87C6E]">
               {activeOrder.pendingProposal.status === 'countered'
-                ? 'Awaiting counterparty'
-                : 'Pending'}
+                ? t.awaitingCounterparty
+                : t.pending}
             </span>
           </div>
 
           <div className={`rounded-lg p-3 border text-xs space-y-1 ${subtleSurface(darkMode)}`}>
             <p className={`font-extrabold ${primaryText(darkMode)}`}>
-              Quantity: {activeOrder.pendingProposal.oldValue} →{' '}
+              {t.quantity}: {activeOrder.pendingProposal.oldValue} →{' '}
               <span className="text-[#282D86] dark:text-[#9BA1F7]">
                 {activeOrder.pendingProposal.newValue} {activeOrder.unit}
               </span>
             </p>
             <p className={secondaryText(darkMode)}>
-              New total:{' '}
+              {t.newTotal}:{' '}
               <strong className="tabular-nums">
                 {formatINR(activeOrder.pendingProposal.newTotal)}
               </strong>
@@ -240,7 +252,7 @@ export const OrderTrackingScreen: React.FC = () => {
           {activeOrder.pendingProposal.status === 'pending' && showCounterBox && (
             <div className={`${surfaceCard(darkMode)} p-3 space-y-2`}>
               <label className={`block text-[11px] font-bold ${secondaryText(darkMode)}`}>
-                Counter quantity ({activeOrder.unit})
+                {t.counterQuantity} ({activeOrder.unit})
               </label>
               <div className="flex gap-2">
                 <input
@@ -259,7 +271,7 @@ export const OrderTrackingScreen: React.FC = () => {
                   onClick={handleSendCounterProposal}
                   className={`px-3.5 py-2 text-xs ${primaryBtn()}`}
                 >
-                  Send counter
+                  {t.sendCounter}
                 </button>
               </div>
             </div>
@@ -272,7 +284,7 @@ export const OrderTrackingScreen: React.FC = () => {
                 onClick={handleAcceptProposal}
                 className={`py-2.5 px-2 text-xs ${primaryBtn()}`}
               >
-                Accept change
+                {t.acceptChange}
               </button>
               <button
                 type="button"
@@ -282,14 +294,14 @@ export const OrderTrackingScreen: React.FC = () => {
                 }}
                 className={`py-2.5 px-2 text-xs ${secondaryBtn(darkMode)}`}
               >
-                Counter
+                {t.counter}
               </button>
               <button
                 type="button"
                 onClick={handleRejectProposal}
                 className="py-2.5 px-2 rounded-lg border border-[#A8281A] text-[#A8281A] dark:text-[#E87C6E] text-xs font-bold transition"
               >
-                Reject
+                {t.reject}
               </button>
             </div>
           ) : (
@@ -330,9 +342,9 @@ export const OrderTrackingScreen: React.FC = () => {
       >
         {(
           [
-            { id: 'overview', label: 'Details & Proof' },
-            { id: 'deliveries', label: 'Deliveries & Pay' },
-            { id: 'history', label: 'History' },
+            { id: 'overview', label: t.detailsAndProofTab },
+            { id: 'deliveries', label: t.deliveriesAndPayTab },
+            { id: 'history', label: t.historyTab },
           ] as { id: TrackingTabId; label: string }[]
         ).map((tab) => (
           <button
@@ -360,7 +372,9 @@ export const OrderTrackingScreen: React.FC = () => {
             <h3 className={`font-extrabold text-sm ${primaryText(darkMode)}`}>{t.orderDetails}</h3>
             <div className="flex justify-between gap-2">
               <span className={secondaryText(darkMode)}>{t.product}</span>
-              <span className={`font-bold ${primaryText(darkMode)}`}>{activeOrder.product}</span>
+              <span className={`font-bold ${primaryText(darkMode)}`}>
+                {localizeProduct(activeOrder.product, language)}
+              </span>
             </div>
             <div className="flex justify-between gap-2">
               <span className={secondaryText(darkMode)}>{t.rate}</span>
@@ -371,13 +385,13 @@ export const OrderTrackingScreen: React.FC = () => {
             <div className="flex justify-between gap-2">
               <span className={secondaryText(darkMode)}>{t.delivery}</span>
               <span className={`font-bold ${primaryText(darkMode)}`}>
-                {activeOrder.deliveryDate}
+                {localizeDeliveryDate(activeOrder.deliveryDate, language)}
               </span>
             </div>
             <div className="flex justify-between gap-2">
               <span className={secondaryText(darkMode)}>{t.paymentTerms}</span>
               <span className={`font-bold text-right ${primaryText(darkMode)}`}>
-                {activeOrder.paymentTerms}
+                {localizePaymentTerms(activeOrder.paymentTerms, language)}
               </span>
             </div>
           </div>
@@ -405,9 +419,7 @@ export const OrderTrackingScreen: React.FC = () => {
               onChange={handleEvidenceUpload}
             />
             {activeOrder.evidence.length === 0 ? (
-              <p className={`text-xs ${secondaryText(darkMode)}`}>
-                No delivery photos or challans uploaded yet.
-              </p>
+              <p className={`text-xs ${secondaryText(darkMode)}`}>{t.noEvidenceYet}</p>
             ) : (
               <div className="space-y-2">
                 {activeOrder.evidence.map((ev) => (
@@ -439,7 +451,7 @@ export const OrderTrackingScreen: React.FC = () => {
           <div className={`${surfaceCard(darkMode)} p-4 space-y-2.5`}>
             <h3 className={`font-extrabold text-sm ${primaryText(darkMode)}`}>{t.deliveryUpdates}</h3>
             {activeOrder.deliveries.length === 0 ? (
-              <p className={`text-xs ${secondaryText(darkMode)}`}>No deliveries logged yet.</p>
+              <p className={`text-xs ${secondaryText(darkMode)}`}>{t.noDeliveriesYet}</p>
             ) : (
               activeOrder.deliveries.map((d) => (
                 <div
@@ -450,7 +462,7 @@ export const OrderTrackingScreen: React.FC = () => {
                 >
                   <div>
                     <p className={`text-xs font-extrabold ${primaryText(darkMode)}`}>
-                      +{d.qty} {activeOrder.unit} delivered
+                      +{d.qty} {localizeUnit(activeOrder.unit, language)} {t.deliveredCountLabel}
                     </p>
                     <p className={`text-[11px] mt-0.5 ${secondaryText(darkMode)}`}>{d.note}</p>
                   </div>
@@ -513,11 +525,11 @@ export const OrderTrackingScreen: React.FC = () => {
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <p className={`text-sm font-extrabold leading-snug ${primaryText(darkMode)}`}>
-                  {h.title}
+                <p className={`text-[15px] font-extrabold leading-snug ${primaryText(darkMode)}`}>
+                  {localizeHistoryTitle(h.title, language)}
                 </p>
-                <p className={`text-xs mt-0.5 ${secondaryText(darkMode)}`}>
-                  v{h.version} · {h.time}
+                <p className={`text-[13px] mt-0.5 ${secondaryText(darkMode)}`}>
+                  {localizeTimeLabel(h.time, language)}
                 </p>
               </div>
             </div>

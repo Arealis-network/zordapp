@@ -108,7 +108,7 @@ export const decodeOrderPayload = (encoded: string, fallbackShareLink = ''): Ord
         lockedVersion: 1,
         mutuallyAccepted: false,
         status: 'locked_pending_recipient',
-        statusLabel: 'Version 1 locked · Awaiting confirmation',
+        statusLabel: 'Awaiting confirmation',
         nextActionText: `Share link with ${counterpartyName} to confirm`,
         deliveredQty: 0,
         paidAmount: 0,
@@ -131,7 +131,7 @@ export const decodeOrderPayload = (encoded: string, fallbackShareLink = ''): Ord
           {
             id: 'h-1',
             version: 1,
-            title: 'Version 1 locked by Rahul Enterprises',
+            title: 'Order created by Rahul Enterprises',
             time: 'Just now',
             immutable: true,
           },

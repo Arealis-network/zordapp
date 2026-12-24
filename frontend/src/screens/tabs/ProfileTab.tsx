@@ -8,6 +8,7 @@ import {
   subtleSurface,
   surfaceCard,
 } from '../../components/ui/Primitives';
+import { localizePaymentTerms } from '../../i18n/localizeData';
 import { useZord } from '../../store/ZordContext';
 import { Language } from '../../types/zord';
 
@@ -63,7 +64,7 @@ export const ProfileTab: React.FC = () => {
           <div className="flex justify-between gap-2">
             <span className={secondaryText(darkMode)}>{t.defaultPaymentTerms}</span>
             <span className={`font-bold text-right ${primaryText(darkMode)}`}>
-              Within 7 days of delivery
+              {localizePaymentTerms('Within 7 days of delivery', language)}
             </span>
           </div>
         </div>

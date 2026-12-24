@@ -65,8 +65,8 @@ export const INITIAL_ORDERS: Order[] = [
       { id: 'ev-1', name: 'Gate_Pass_60_Bags.jpg', type: 'Delivery Photo', uploadedBy: 'ABC Traders', time: 'Yesterday' },
     ],
     history: [
-      { id: 'h-1', version: 1, title: 'Version 1 locked by Rahul Enterprises', time: 'Mon, 10:20 AM', immutable: true },
-      { id: 'h-2', version: 1, title: 'Version 1 — Accepted by both parties', time: 'Mon, 11:05 AM', immutable: true },
+      { id: 'h-1', version: 1, title: 'Order created by Rahul Enterprises', time: 'Mon, 10:20 AM', immutable: true },
+      { id: 'h-2', version: 1, title: 'Confirmed by both businesses', time: 'Mon, 11:05 AM', immutable: true },
       { id: 'h-3', version: 1, title: '60 bags delivered · ₹21,000 paid', time: 'Yesterday', immutable: false },
     ],
     questions: [],
@@ -107,7 +107,7 @@ export const INITIAL_ORDERS: Order[] = [
     payments: [],
     evidence: [],
     history: [
-      { id: 'h-201', version: 1, title: 'Version 1 — Accepted by both parties', time: 'Tue, 2:10 PM', immutable: true },
+      { id: 'h-201', version: 1, title: 'Confirmed by both businesses', time: 'Tue, 2:10 PM', immutable: true },
       { id: 'h-202', version: 1, title: 'Change proposed: 50 → 45 bundles', time: '2 hours ago', immutable: false },
     ],
     questions: [],
@@ -134,7 +134,7 @@ export const INITIAL_ACTIVITIES: Activity[] = [
   {
     id: 'act-3',
     orderId: 'ord-101',
-    title: 'Version 1 — Accepted by both parties',
+    title: 'Confirmed by both businesses',
     subtitle: '100 cement bags @ ₹350 · ZRD-104',
     time: 'Mon',
     type: 'lock',
@@ -143,7 +143,7 @@ export const INITIAL_ACTIVITIES: Activity[] = [
 
 export const EXTRACTION_STEPS: string[] = [
   'Reading order details & document...',
-  'Matching buyer & supplier record...',
-  'Parsing quantity, rate & delivery...',
-  'Building Version 1 draft...',
+  'Matching buyer & supplier...',
+  'Checking quantity, rate & delivery...',
+  'Preparing your order...',
 ];

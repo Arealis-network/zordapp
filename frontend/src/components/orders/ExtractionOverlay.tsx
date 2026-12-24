@@ -1,11 +1,12 @@
 import React from 'react';
 import { FileText } from 'lucide-react';
 import { EXTRACTION_STEPS } from '../../data/mockData';
+import { localizeExtractionStep } from '../../i18n/localizeData';
 import { useZord } from '../../store/ZordContext';
 import { formatINR } from '../../utils/formatters';
 
 export const ExtractionOverlay: React.FC = () => {
-  const { isExtracting, extractionStepIndex, darkMode, draftOrder } = useZord();
+  const { isExtracting, extractionStepIndex, darkMode, language, draftOrder } = useZord();
 
   if (!isExtracting) return null;
 
@@ -85,7 +86,7 @@ export const ExtractionOverlay: React.FC = () => {
 
         <div className="space-y-1.5">
           <p className={`text-sm font-extrabold ${darkMode ? 'text-white' : 'text-[#171A2B]'}`}>
-            {EXTRACTION_STEPS[extractionStepIndex]}
+            {localizeExtractionStep(extractionStepIndex, language)}
           </p>
           <div
             className={`w-full h-1.5 rounded-full overflow-hidden ${

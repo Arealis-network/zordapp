@@ -1,5 +1,25 @@
 import React from 'react';
-import { OrderStatus } from '../../types/zord';
+import { OrderStatus, TranslationDictionary } from '../../types/zord';
+
+export const getLocalizedStatusLabel = (
+  status: OrderStatus,
+  t: TranslationDictionary
+): string => {
+  switch (status) {
+    case 'locked_pending_recipient':
+      return t.statusAwaitingConfirmation;
+    case 'mutually_accepted':
+      return t.statusConfirmed;
+    case 'in_delivery':
+      return t.statusInDelivery;
+    case 'change_proposed':
+      return t.statusChangeProposed;
+    case 'completed':
+      return t.statusCompleted;
+    default:
+      return t.statusConfirmed;
+  }
+};
 
 export const surfaceCard = (darkMode: boolean, interactive = false): string =>
   `rounded-lg border transition-colors ${

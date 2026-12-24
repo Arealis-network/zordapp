@@ -8,32 +8,37 @@ import {
   secondaryText,
   subtleSurface,
 } from '../../components/ui/Primitives';
+import {
+  localizeDeliveryDate,
+  localizePaymentTerms,
+  localizeProduct,
+  localizeUnit,
+} from '../../i18n/localizeData';
 import { useZord } from '../../store/ZordContext';
 import { formatINR } from '../../utils/formatters';
 
 export const RecipientConfirmScreen: React.FC = () => {
-  const { darkMode, t, setScreen, activeOrder, handleRecipientAgree } = useZord();
+  const { darkMode, language, t, setScreen, activeOrder, handleRecipientAgree } = useZord();
 
   return (
     <div className="px-5 pt-4 pb-10 space-y-5 animate-fadeIn">
       <ScreenHeader
         darkMode={darkMode}
         onBack={() => setScreen('recipient_order')}
-        backLabel="Back"
+        backLabel={t.back}
         rightSlot={
-          <span className="text-[14px] font-extrabold text-[#A8281A] dark:text-[#E87C6E]">
-            #{activeOrder.code} · v{activeOrder.version}
+          <span className="text-[15px] font-extrabold text-[#A8281A] dark:text-[#E87C6E]">
+            #{activeOrder.code}
           </span>
         }
       />
 
       <div className="space-y-1.5">
-        <h1 className={`text-[26px] leading-[1.16] font-extrabold tracking-[-0.025em] ${primaryText(darkMode)}`}>
+        <h1 className={`text-[28px] leading-[1.18] font-extrabold tracking-[-0.025em] ${primaryText(darkMode)}`}>
           {t.doesEverythingLookRight}
         </h1>
-        <p className={`text-xs leading-relaxed ${secondaryText(darkMode)}`}>
-          Confirming locks Version {activeOrder.version} as an agreed record between{' '}
-          {activeOrder.buyerName} and {activeOrder.counterpartyName}.
+        <p className={`text-[13px] leading-relaxed ${secondaryText(darkMode)}`}>
+          {t.confirmSummaryHint}
         </p>
       </div>
 
@@ -41,7 +46,7 @@ export const RecipientConfirmScreen: React.FC = () => {
       <div className={`rounded-lg p-3.5 border grid grid-cols-2 gap-3 ${subtleSurface(darkMode)}`}>
         <div className="min-w-0">
           <p className={`text-[10px] font-bold uppercase tracking-wider ${secondaryText(darkMode)}`}>
-            Buyer
+            {t.buyerLabel}
           </p>
           <p className={`text-xs font-extrabold truncate mt-0.5 ${primaryText(darkMode)}`}>
             {activeOrder.buyerName}
@@ -49,7 +54,7 @@ export const RecipientConfirmScreen: React.FC = () => {
         </div>
         <div className="min-w-0">
           <p className={`text-[10px] font-bold uppercase tracking-wider ${secondaryText(darkMode)}`}>
-            Recipient
+            {t.recipientLabel}
           </p>
           <p className={`text-xs font-extrabold truncate mt-0.5 ${primaryText(darkMode)}`}>
             {activeOrder.counterpartyName}
@@ -59,18 +64,20 @@ export const RecipientConfirmScreen: React.FC = () => {
 
       {/* Commercial Terms Ledger */}
       <div
-        className={`divide-y text-[13px] ${
+        className={`divide-y text-[14px] ${
           darkMode ? 'divide-[#2A2F3F]' : 'divide-[#D9DCE6]'
         }`}
       >
         <div className="py-3 flex justify-between gap-2">
           <span className={secondaryText(darkMode)}>{t.product}</span>
-          <span className={`font-extrabold ${primaryText(darkMode)}`}>{activeOrder.product}</span>
+          <span className={`font-extrabold ${primaryText(darkMode)}`}>
+            {localizeProduct(activeOrder.product, language)}
+          </span>
         </div>
         <div className="py-3 flex justify-between gap-2">
           <span className={secondaryText(darkMode)}>{t.quantity}</span>
           <span className={`font-extrabold tabular-nums ${primaryText(darkMode)}`}>
-            {activeOrder.quantity} {activeOrder.unit}
+            {activeOrder.quantity} {localizeUnit(activeOrder.unit, language)}
           </span>
         </div>
         <div className="py-3 flex justify-between gap-2">
@@ -81,12 +88,14 @@ export const RecipientConfirmScreen: React.FC = () => {
         </div>
         <div className="py-3 flex justify-between gap-2">
           <span className={secondaryText(darkMode)}>{t.delivery}</span>
-          <span className={`font-extrabold ${primaryText(darkMode)}`}>{activeOrder.deliveryDate}</span>
+          <span className={`font-extrabold ${primaryText(darkMode)}`}>
+            {localizeDeliveryDate(activeOrder.deliveryDate, language)}
+          </span>
         </div>
         <div className="py-3 flex justify-between gap-2">
           <span className={secondaryText(darkMode)}>{t.paymentTerms}</span>
           <span className={`font-extrabold text-right ${primaryText(darkMode)}`}>
-            {activeOrder.paymentTerms}
+            {localizePaymentTerms(activeOrder.paymentTerms, language)}
           </span>
         </div>
         <div
@@ -101,27 +110,24 @@ export const RecipientConfirmScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* Plain-English Lock Explanation */}
+      {/* Plain-English Confirmation Explanation */}
       <div
-        className={`rounded-lg p-3.5 border flex items-start gap-2.5 text-xs leading-relaxed ${subtleSurface(
+        className={`rounded-lg p-3.5 border flex items-start gap-2.5 text-[13px] leading-relaxed ${subtleSurface(
           darkMode
         )}`}
       >
         <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#282D86] dark:text-[#9BA1F7]" />
-        <span className={primaryText(darkMode)}>
-          Once accepted, neither side can silently edit these terms. Any future change creates a new
-          version that both businesses must agree to.
-        </span>
+        <span className={primaryText(darkMode)}>{t.confirmImmutableHint}</span>
       </div>
 
       <div className="space-y-2.5 pt-1">
         <button
           type="button"
           onClick={handleRecipientAgree}
-          className={`w-full py-3.5 px-5 text-[14px] flex items-center justify-center gap-2 ${primaryBtn()}`}
+          className={`w-full py-4 px-5 text-[15px] flex items-center justify-center gap-2 ${primaryBtn()}`}
         >
           <Check className="w-4 h-4" />
-          <span>Yes, I agree & lock Version {activeOrder.version}</span>
+          <span>{t.yesIAgree}</span>
         </button>
 
         <button
@@ -132,7 +138,7 @@ export const RecipientConfirmScreen: React.FC = () => {
           )}`}
         >
           <Lock className="w-3.5 h-3.5" />
-          <span>Suggest a change instead</span>
+          <span>{t.suggestChangeInstead}</span>
         </button>
       </div>
     </div>

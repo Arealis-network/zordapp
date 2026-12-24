@@ -13,6 +13,10 @@
     --zord-border: #D9DCE6;
   }
 
+  html {
+    font-size: 17px;
+  }
+
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;

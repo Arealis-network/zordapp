@@ -52,7 +52,7 @@ export const RecipientProposeScreen: React.FC = () => {
       <ScreenHeader
         darkMode={darkMode}
         onBack={() => setScreen('recipient_order')}
-        backLabel="Back"
+        backLabel={t.back}
         rightSlot={
           <span className="text-[14px] font-extrabold text-[#A8281A] dark:text-[#E87C6E]">
             #{activeOrder.code}
@@ -61,20 +61,20 @@ export const RecipientProposeScreen: React.FC = () => {
       />
 
       <div className="space-y-1.5">
-        <h1 className={`text-[26px] leading-[1.16] font-extrabold tracking-[-0.025em] ${primaryText(darkMode)}`}>
-          Suggest an update
+        <h1 className={`text-[28px] leading-[1.18] font-extrabold tracking-[-0.025em] ${primaryText(darkMode)}`}>
+          {t.suggestAnUpdate}
         </h1>
-        <p className={`text-xs leading-relaxed ${secondaryText(darkMode)}`}>
-          Original terms stay locked unless {activeOrder.buyerName} accepts your proposal.
+        <p className={`text-[13px] leading-relaxed ${secondaryText(darkMode)}`}>
+          {t.proposeHint}
         </p>
       </div>
 
       <form onSubmit={onSubmit} className="space-y-4">
-        {/* Previously Agreed (Locked) */}
+        {/* Original Order */}
         <div className={`rounded-lg p-3.5 border space-y-1 ${subtleSurface(darkMode)}`}>
-          <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${secondaryText(darkMode)}`}>
+          <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${secondaryText(darkMode)}`}>
             <Lock className="w-3 h-3" />
-            {t.previouslyAgreed} (v{activeOrder.version})
+            {t.previouslyAgreed}
           </span>
           <div className="flex items-baseline justify-between pt-0.5">
             <span className={`text-sm font-extrabold ${primaryText(darkMode)}`}>
@@ -108,7 +108,7 @@ export const RecipientProposeScreen: React.FC = () => {
 
           <div className="space-y-1.5">
             <label className={`block text-xs font-bold ${primaryText(darkMode)}`}>
-              Proposed quantity ({activeOrder.unit})
+              {t.proposedQuantity} ({activeOrder.unit})
             </label>
             <input
               type="number"
@@ -120,7 +120,7 @@ export const RecipientProposeScreen: React.FC = () => {
               }`}
             />
             <p className={`text-xs ${secondaryText(darkMode)}`}>
-              Updated total at {formatINR(activeOrder.rate)}/
+              {t.updatedTotalAt} {formatINR(activeOrder.rate)}/
               {activeOrder.unit.slice(0, -1) || 'unit'}:{' '}
               <strong className={`tabular-nums ${primaryText(darkMode)}`}>
                 {formatINR(previewTotal)}
@@ -130,13 +130,13 @@ export const RecipientProposeScreen: React.FC = () => {
 
           <div className="space-y-1.5">
             <label className={`block text-xs font-bold ${primaryText(darkMode)}`}>
-              Reason (optional)
+              {t.reasonOptional}
             </label>
             <input
               type="text"
               value={proposalReason}
               onChange={(e) => setProposalReason(e.target.value)}
-              placeholder="e.g. 90 bags ready for immediate dispatch"
+              placeholder={t.reasonPlaceholder}
               className={`w-full px-3.5 py-2.5 rounded-lg border text-sm focus:outline-none focus:border-[#282D86] ${
                 darkMode
                   ? 'bg-[#1E2233] border-[#2E344D] text-white'
@@ -158,12 +158,12 @@ export const RecipientProposeScreen: React.FC = () => {
           {justSent ? (
             <>
               <CheckCircle2 className="w-4 h-4" />
-              <span>Proposal sent!</span>
+              <span>{t.proposalSent}</span>
             </>
           ) : (
             <>
               <Send className="w-4 h-4" />
-              <span>Send change proposal</span>
+              <span>{t.sendChangeProposal}</span>
             </>
           )}
         </button>

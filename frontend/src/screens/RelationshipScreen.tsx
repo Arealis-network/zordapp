@@ -26,7 +26,7 @@ export const RelationshipScreen: React.FC = () => {
       <ScreenHeader
         darkMode={darkMode}
         onBack={() => goTab('people')}
-        backLabel="Back"
+        backLabel={t.back}
         rightSlot={
           <span className={`text-xs font-bold ${secondaryText(darkMode)}`}>{t.sharedHistory}</span>
         }

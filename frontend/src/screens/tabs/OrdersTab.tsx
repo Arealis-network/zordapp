@@ -3,16 +3,18 @@ import { Plus } from 'lucide-react';
 import {
   ProgressBar,
   StatusBadge,
+  getLocalizedStatusLabel,
   primaryBtn,
   primaryText,
   secondaryBtn,
   secondaryText,
 } from '../../components/ui/Primitives';
+import { localizeProduct } from '../../i18n/localizeData';
 import { useZord } from '../../store/ZordContext';
 import { formatINR } from '../../utils/formatters';
 
 export const OrdersTab: React.FC = () => {
-  const { darkMode, t, orders, startNewOrder, openOrderTracking } = useZord();
+  const { darkMode, language, t, orders, startNewOrder, openOrderTracking } = useZord();
 
   return (
     <div className="px-5 pt-4 pb-10 space-y-4 animate-fadeIn">
@@ -49,7 +51,7 @@ export const OrdersTab: React.FC = () => {
                     {o.counterpartyName}
                   </span>
                   <p className={`text-xs mt-0.5 truncate ${secondaryText(darkMode)}`}>
-                    {o.quantity} {o.product} · #{o.code}
+                    {o.quantity} {localizeProduct(o.product, language)} · #{o.code}
                   </p>
                 </div>
                 <span className={`font-extrabold text-sm tabular-nums shrink-0 ${primaryText(darkMode)}`}>
@@ -60,7 +62,11 @@ export const OrdersTab: React.FC = () => {
               <ProgressBar percent={pct} darkMode={darkMode} />
 
               <div className="flex items-center justify-between gap-2">
-                <StatusBadge status={o.status} label={o.statusLabel} darkMode={darkMode} />
+                <StatusBadge
+                  status={o.status}
+                  label={getLocalizedStatusLabel(o.status, t)}
+                  darkMode={darkMode}
+                />
                 <button
                   type="button"
                   onClick={() => openOrderTracking(o.id)}

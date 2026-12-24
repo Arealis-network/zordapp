@@ -5,6 +5,7 @@ import {
   secondaryBtn,
   secondaryText,
 } from '../components/ui/Primitives';
+import { localizeUnit } from '../i18n/localizeData';
 import { useZord } from '../store/ZordContext';
 import { Language } from '../types/zord';
 import { formatINR } from '../utils/formatters';
@@ -32,7 +33,7 @@ export const HomeScreen: React.FC = () => {
           darkMode ? 'border-[#333A52]' : 'border-[#B8BED9]'
         }`}
       >
-        <span className={`text-[13px] font-bold tracking-tight truncate ${primaryText(darkMode)}`}>
+        <span className={`text-[15px] font-bold tracking-tight truncate ${primaryText(darkMode)}`}>
           Rahul Enterprises
         </span>
 
@@ -87,14 +88,14 @@ export const HomeScreen: React.FC = () => {
 
       {/* Hero Heading & Primary CTA */}
       <div className="space-y-3.5">
-        <h1 className={`text-[26px] leading-[1.16] font-extrabold tracking-[-0.025em] ${primaryText(darkMode)}`}>
+        <h1 className={`text-[28px] leading-[1.18] font-extrabold tracking-[-0.025em] ${primaryText(darkMode)}`}>
           {t.goodMorning}
         </h1>
 
         <button
           type="button"
           onClick={() => startNewOrder('cp-abc')}
-          className="w-full py-3.5 px-5 rounded-lg bg-[#282D86] hover:bg-[#1F236B] text-white font-bold text-[14px] flex items-center justify-center gap-2 transition active:scale-[0.99]"
+          className="w-full py-4 px-5 rounded-lg bg-[#282D86] hover:bg-[#1F236B] text-white font-bold text-[15px] flex items-center justify-center gap-2 transition active:scale-[0.99]"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>{t.createNewOrder}</span>
@@ -108,13 +109,13 @@ export const HomeScreen: React.FC = () => {
             darkMode ? 'border-[#2A2F3F]' : 'border-[#171A2B]'
           }`}
         >
-          <h2 className={`text-[13px] font-extrabold ${primaryText(darkMode)}`}>
+          <h2 className={`text-[14px] font-extrabold ${primaryText(darkMode)}`}>
             {t.yourActiveOrders}
           </h2>
           <button
             type="button"
             onClick={() => goTab('orders')}
-            className={`text-xs font-bold underline underline-offset-2 ${
+            className={`text-[13px] font-bold underline underline-offset-2 ${
               darkMode ? 'text-[#9BA1F7]' : 'text-[#282D86]'
             }`}
           >
@@ -134,19 +135,20 @@ export const HomeScreen: React.FC = () => {
                 key={order.id}
                 className="py-3.5 flex items-center justify-between gap-3"
               >
-                <div className="min-w-0 space-y-0.5">
-                  <p className={`text-[15px] font-extrabold truncate ${primaryText(darkMode)}`}>
+                <div className="min-w-0 space-y-1">
+                  <p className={`text-[16px] font-extrabold truncate ${primaryText(darkMode)}`}>
                     {order.counterpartyName} · {formatINR(order.total)}
                   </p>
-                  <p className={`text-xs leading-snug ${secondaryText(darkMode)}`}>
-                    {order.deliveredQty}/{order.quantity} {order.unit} · #{order.code}
+                  <p className={`text-[13px] leading-snug ${secondaryText(darkMode)}`}>
+                    {order.deliveredQty}/{order.quantity} {localizeUnit(order.unit, language)} · #
+                    {order.code}
                     {balance > 0 ? ` · ${formatINR(balance)} ${t.due}` : ''}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => openOrderTracking(order.id)}
-                  className={`px-4 py-2 text-xs shrink-0 ${secondaryBtn(darkMode)}`}
+                  className={`px-4 py-2 text-[13px] shrink-0 ${secondaryBtn(darkMode)}`}
                 >
                   {t.open}
                 </button>

@@ -19,12 +19,18 @@ import {
   subtleSurface,
   surfaceCard,
 } from '../components/ui/Primitives';
+import {
+  localizeDeliveryDate,
+  localizePaymentTerms,
+  localizeProduct,
+} from '../i18n/localizeData';
 import { useZord } from '../store/ZordContext';
 import { formatINR } from '../utils/formatters';
 
 export const ShareOrderScreen: React.FC = () => {
   const {
     darkMode,
+    language,
     t,
     activeOrder,
     openOrderTracking,
@@ -41,7 +47,7 @@ export const ShareOrderScreen: React.FC = () => {
       <ScreenHeader
         darkMode={darkMode}
         onBack={() => openOrderTracking(activeOrder.id)}
-        backLabel="Back"
+        backLabel={t.back}
         rightSlot={
           <button
             type="button"
@@ -84,10 +90,12 @@ export const ShareOrderScreen: React.FC = () => {
 
         <div className={`rounded-lg p-3.5 border space-y-1.5 ${subtleSurface(darkMode)}`}>
           <p className={`text-sm font-extrabold ${primaryText(darkMode)}`}>
-            {activeOrder.quantity} {activeOrder.product} @ {formatINR(activeOrder.rate)}
+            {activeOrder.quantity} {localizeProduct(activeOrder.product, language)} @{' '}
+            {formatINR(activeOrder.rate)}
           </p>
           <p className={`text-xs ${secondaryText(darkMode)}`}>
-            {t.delivery} {activeOrder.deliveryDate} · {activeOrder.paymentTerms}
+            {t.delivery} {localizeDeliveryDate(activeOrder.deliveryDate, language)} ·{' '}
+            {localizePaymentTerms(activeOrder.paymentTerms, language)}
           </p>
           <div
             className={`pt-2 mt-2 border-t flex items-center justify-between ${
@@ -142,7 +150,7 @@ export const ShareOrderScreen: React.FC = () => {
               <p className={`text-xs font-bold truncate ${primaryText(darkMode)}`}>
                 {t.otpVerification}
               </p>
-              <p className={`text-[10px] truncate ${secondaryText(darkMode)}`}>Required on open</p>
+              <p className={`text-[10px] truncate ${secondaryText(darkMode)}`}>{t.requiredOnOpen}</p>
             </div>
           </div>
         </div>
@@ -161,7 +169,7 @@ export const ShareOrderScreen: React.FC = () => {
         {copiedLink ? (
           <>
             <Check className="w-4 h-4" />
-            <span>Copied!</span>
+            <span>{t.copied}</span>
           </>
         ) : (
           <>

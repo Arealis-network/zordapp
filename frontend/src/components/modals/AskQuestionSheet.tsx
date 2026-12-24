@@ -43,7 +43,7 @@ export const AskQuestionSheet: React.FC = () => {
             type="text"
             value={questionText}
             onChange={(e) => setQuestionText(e.target.value)}
-            placeholder="e.g. Should I dispatch morning or afternoon?"
+            placeholder={t.questionPlaceholder}
             className={`w-full px-3.5 py-2.5 rounded-lg border text-sm focus:outline-none focus:border-[#282D86] ${
               darkMode
                 ? 'bg-[#1E2233] border-[#2E344D] text-white'
@@ -51,7 +51,7 @@ export const AskQuestionSheet: React.FC = () => {
             }`}
           />
           <button type="submit" className={`w-full py-3.5 text-sm ${primaryBtn()}`}>
-            Send question
+            {t.sendQuestionBtn}
           </button>
         </form>
       </div>

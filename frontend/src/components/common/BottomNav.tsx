@@ -50,7 +50,7 @@ export const BottomNav: React.FC = () => {
                 </span>
               )}
             </div>
-            <span className={`text-[11px] mt-1 ${isSelected ? 'font-extrabold' : 'font-semibold'}`}>
+            <span className={`text-[12px] mt-1 ${isSelected ? 'font-extrabold' : 'font-semibold'}`}>
               {item.label}
             </span>
           </button>
@@ -70,7 +70,7 @@ export const BottomNav: React.FC = () => {
         }`}
       >
         <Layers className="w-4 h-4 stroke-[2.1]" />
-        <span className="text-[11px] mt-1 font-bold">Demo</span>
+        <span className="text-[12px] mt-1 font-bold">{t.demoTab}</span>
       </button>
     </nav>
   );
