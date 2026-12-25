@@ -130,6 +130,19 @@ export interface DemoTranslation {
   appendOnlyLog: string;
   testDuplicateReq: string;
   reasonTags: string[];
+  rerouteOptions: Record<
+    'sell_suresh' | 'return_godown' | 'return_patil' | 'hold_buyer',
+    { title: string; subtitle: string }
+  >;
+  sureshYesBtn: string;
+  patilYesBtn: string;
+  driverYesBtn: string;
+  return100Bags: string;
+  orderWord: string;
+  purchaseWord: string;
+  linkWord: string;
+  godownWord: string;
+  stateLabels: Record<string, string>;
 }
 
 export const DEMO_TRANSLATIONS: Record<DemoLanguage, DemoTranslation> = {
@@ -204,7 +217,7 @@ export const DEMO_TRANSLATIONS: Record<DemoLanguage, DemoTranslation> = {
     rameshAsks400: 'Ramesh asks for 400',
     voiceFromRamesh: 'Voice from Ramesh mid-transit:',
     rameshWantsInstead: 'Ramesh wants {proposed} bags instead of {ordered}',
-    looseBagsNote: 'loose bags on the truck. Order #{code} stays at {ordered} bags until everyone says yes.',
+    looseBagsNote: '{loose} loose bags on the truck. Order #{code} stays at {ordered} bags until everyone says yes.',
     fourOptionsSorted: '4 options sorted by money kept',
     waitingForReplies: 'Waiting for replies',
     sureshSaidYes: 'Suresh said yes. Waiting for the driver',
@@ -263,6 +276,47 @@ export const DEMO_TRANSLATIONS: Record<DemoLanguage, DemoTranslation> = {
     appendOnlyLog: 'Append-only Log',
     testDuplicateReq: 'Test duplicate req',
     reasonTags: ['Site space full', 'Rain / unloading delay', 'Cashflow tight', 'Driver late'],
+    rerouteOptions: {
+      sell_suresh: {
+        title: 'Sell 100 bags to Suresh Buildcon',
+        subtitle: '100 bags @ ₹380 = ₹38,000 · ₹800 extra stop · +₹2,200 kept after ₹35,000 cost & freight',
+      },
+      return_godown: {
+        title: 'Bring 100 bags back to godown',
+        subtitle: 'Unloaded back to your stock · -₹1,200 return freight',
+      },
+      return_patil: {
+        title: 'Return 100 bags to Patil Traders',
+        subtitle: 'Needs Patil Traders + Santosh Transport yes · -₹2,500 freight',
+      },
+      hold_buyer: {
+        title: 'Hold Ramesh to 500 bags',
+        subtitle: 'Old terms stand · ₹0 extra freight',
+      },
+    },
+    sureshYesBtn: 'Suresh Yes',
+    patilYesBtn: 'Patil Yes',
+    driverYesBtn: 'Driver Yes',
+    return100Bags: 'Return 100 bags',
+    orderWord: 'Order',
+    purchaseWord: 'Purchase',
+    linkWord: 'Link',
+    godownWord: 'godown',
+    stateLabels: {
+      Draft: 'Draft',
+      offered: 'offered',
+      agreed: 'agreed',
+      'change waiting': 'change waiting',
+      'Not sent': 'Not sent',
+      'on the way': 'on the way',
+      'part received': 'part received',
+      received: 'received',
+      disputed: 'disputed',
+      'Not due': 'Not due',
+      due: 'due',
+      'part paid': 'part paid',
+      paid: 'paid',
+    },
   },
   hi: {
     exitZord: 'Zord',
@@ -335,7 +389,7 @@ export const DEMO_TRANSLATIONS: Record<DemoLanguage, DemoTranslation> = {
     rameshAsks400: 'रमेश ने 400 मांगे',
     voiceFromRamesh: 'रास्ते में रमेश का वॉइस नोट:',
     rameshWantsInstead: 'रमेश को {ordered} की जगह {proposed} बोरी चाहिए',
-    looseBagsNote: 'ट्रक में खुली बोरी। जब तक सब हां न कहें, ऑर्डर #{code} {ordered} बोरी पर रहेगा।',
+    looseBagsNote: 'ट्रक में {loose} खुली बोरी। जब तक सब हां न कहें, ऑर्डर #{code} {ordered} बोरी पर रहेगा।',
     fourOptionsSorted: 'पैसे बचने के हिसाब से 4 विकल्प',
     waitingForReplies: 'जवाब का इंतज़ार',
     sureshSaidYes: 'सुरेश ने हां कहा। ड्राइवर का इंतज़ार',
@@ -394,6 +448,47 @@ export const DEMO_TRANSLATIONS: Record<DemoLanguage, DemoTranslation> = {
     appendOnlyLog: 'अपेंड-ओनली लॉग',
     testDuplicateReq: 'डुप्लिकेट अनुरोध जांचें',
     reasonTags: ['साइट पर जगह कम', 'बारिश / उतारने में देरी', 'नकदी की कमी', 'ड्राइवर देरी'],
+    rerouteOptions: {
+      sell_suresh: {
+        title: 'सुरेश बिल्डकॉन को 100 बोरी बेचें',
+        subtitle: '100 बोरी @ ₹380 = ₹38,000 · ₹800 अतिरिक्त स्टॉप · ₹35,000 लागत व भाड़े के बाद +₹2,200 बचे',
+      },
+      return_godown: {
+        title: '100 बोरी गोदाम वापस लाएं',
+        subtitle: 'आपके स्टॉक में वापस · -₹1,200 वापसी भाड़ा',
+      },
+      return_patil: {
+        title: 'पाटिल ट्रेडर्स को 100 बोरी लौटाएं',
+        subtitle: 'पाटिल ट्रेडर्स + संतोष ट्रांसपोर्ट की हां ज़रूरी · -₹2,500 भाड़ा',
+      },
+      hold_buyer: {
+        title: 'रमेश को 500 बोरी पर रखें',
+        subtitle: 'पुरानी शर्तें लागू · ₹0 अतिरिक्त भाड़ा',
+      },
+    },
+    sureshYesBtn: 'सुरेश हां',
+    patilYesBtn: 'पाटिल हां',
+    driverYesBtn: 'ड्राइवर हां',
+    return100Bags: '100 बोरी वापस',
+    orderWord: 'ऑर्डर',
+    purchaseWord: 'खरीद',
+    linkWord: 'लिंक',
+    godownWord: 'गोदाम',
+    stateLabels: {
+      Draft: 'ड्राफ्ट',
+      offered: 'भेजा गया',
+      agreed: 'स्वीकृत',
+      'change waiting': 'बदलाव प्रतीक्षित',
+      'Not sent': 'नहीं भेजा',
+      'on the way': 'रास्ते में',
+      'part received': 'आंशिक प्राप्त',
+      received: 'प्राप्त',
+      disputed: 'विवादित',
+      'Not due': 'देय नहीं',
+      due: 'देय',
+      'part paid': 'आंशिक भुगतान',
+      paid: 'भुगतान पूरा',
+    },
   },
   mr: {
     exitZord: 'Zord',
@@ -466,7 +561,7 @@ export const DEMO_TRANSLATIONS: Record<DemoLanguage, DemoTranslation> = {
     rameshAsks400: 'रमेशने 400 मागितल्या',
     voiceFromRamesh: 'रस्त्यात रमेशचा व्हॉइस मेसेज:',
     rameshWantsInstead: 'रमेशला {ordered} ऐवजी {proposed} पिशव्या हव्या आहेत',
-    looseBagsNote: 'ट्रकमध्ये सुट्या पिशव्या. सर्वांनी होकार देईपर्यंत ऑर्डर #{code} {ordered} पिशव्यांवरच राहील.',
+    looseBagsNote: 'ट्रकमध्ये {loose} सुट्या पिशव्या. सर्वांनी होकार देईपर्यंत ऑर्डर #{code} {ordered} पिशव्यांवरच राहील.',
     fourOptionsSorted: 'वाचणाऱ्या पैशांनुसार 4 पर्याय',
     waitingForReplies: 'उत्तरांची प्रतीक्षा',
     sureshSaidYes: 'सुरेशने हो म्हटले. ड्रायव्हरची प्रतीक्षा',
@@ -525,5 +620,46 @@ export const DEMO_TRANSLATIONS: Record<DemoLanguage, DemoTranslation> = {
     appendOnlyLog: 'अपेंड-ओन्ली लॉग',
     testDuplicateReq: 'डुप्लिकेट विनंती तपासा',
     reasonTags: ['साइटवर जागा नाही', 'पाऊस / उतरवण्यास उशीर', 'रोख रक्कम कमी', 'ड्रायव्हर उशीर'],
+    rerouteOptions: {
+      sell_suresh: {
+        title: 'सुरेश बिल्डकॉनला 100 पिशव्या विका',
+        subtitle: '100 पिशव्या @ ₹380 = ₹38,000 · ₹800 जादा थांबा · ₹35,000 खर्च व भाड्यांनंतर +₹2,200 वाचले',
+      },
+      return_godown: {
+        title: '100 पिशव्या गोदामात परत आणा',
+        subtitle: 'तुमच्या साठ्यात परत · -₹1,200 परतीचे भाडे',
+      },
+      return_patil: {
+        title: 'पाटील ट्रेडर्सला 100 पिशव्या परत करा',
+        subtitle: 'पाटील ट्रेडर्स + संतोष ट्रान्सपोर्टचा होकार हवा · -₹2,500 भाडे',
+      },
+      hold_buyer: {
+        title: 'रमेशला 500 पिशव्यांवरच ठेवा',
+        subtitle: 'जुन्या अटी कायम · ₹0 जादा भाडे',
+      },
+    },
+    sureshYesBtn: 'सुरेश हो',
+    patilYesBtn: 'पाटील हो',
+    driverYesBtn: 'ड्रायव्हर हो',
+    return100Bags: '100 पिशव्या परत',
+    orderWord: 'ऑर्डर',
+    purchaseWord: 'खरेदी',
+    linkWord: 'लिंक',
+    godownWord: 'गोदाम',
+    stateLabels: {
+      Draft: 'मसुदा',
+      offered: 'पाठवले',
+      agreed: 'मान्य',
+      'change waiting': 'बदल प्रतीक्षेत',
+      'Not sent': 'पाठवले नाही',
+      'on the way': 'रस्त्यात',
+      'part received': 'अंशतः मिळाले',
+      received: 'मिळाले',
+      disputed: 'वादग्रस्त',
+      'Not due': 'येणे नाही',
+      due: 'येणे बाकी',
+      'part paid': 'अंशतः भरले',
+      paid: 'पूर्ण भरले',
+    },
   },
 };

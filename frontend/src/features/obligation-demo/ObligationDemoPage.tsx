@@ -360,10 +360,10 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
 
             <div className="rounded-md border border-[#d8dae5] p-3.5 space-y-1">
               <p className="text-[13px] font-extrabold text-[#11152c]">
-                {state.godownBags} godown + {state.patilBags} {state.patilName}
+                {state.godownBags} {t.godownWord} + {state.patilBags} {state.patilName}
               </p>
               <p className="text-[12px] text-[#565b73]">
-                Link {state.privateLinkId} · Purchase {state.patilPurchaseCode} @{' '}
+                {t.linkWord} {state.privateLinkId} · {t.purchaseWord} {state.patilPurchaseCode} @{' '}
                 {formatRupees(state.patilRate)} ({formatRupees(state.patilTotal)}).{' '}
                 {t.privateLinkDesc}
               </p>
@@ -412,24 +412,28 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
 
             <div className="obl-lavender-box p-3.5 space-y-1">
               <p className="text-[13px] font-extrabold text-[#11152c]">
-                Order #{state.orderCode} · {state.buyerName}
+                {t.orderWord} #{state.orderCode} · {state.buyerName}
               </p>
               <p className="text-[12px] text-[#565b73]">
-                {t.terms}: <strong>{state.termsState}</strong> · {t.goodsLabel}:{' '}
-                <strong>{state.goodsState}</strong> · {t.moneyLabel}:{' '}
-                <strong>{state.moneyState}</strong>
+                {t.terms}: <strong>{t.stateLabels[state.termsState] || state.termsState}</strong> ·{' '}
+                {t.goodsLabel}:{' '}
+                <strong>{t.stateLabels[state.goodsState] || state.goodsState}</strong> ·{' '}
+                {t.moneyLabel}:{' '}
+                <strong>{t.stateLabels[state.moneyState] || state.moneyState}</strong>
               </p>
             </div>
 
             <div className="rounded-md border border-[#d8dae5] p-4 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[14px] font-extrabold text-[#11152c]">
-                  Truck 1 · {state.driverName}
+                  {state.driverName}
                 </span>
-                <span className="text-[12px] font-bold text-[#232889]">{state.goodsState}</span>
+                <span className="text-[12px] font-bold text-[#232889]">
+                  {t.stateLabels[state.goodsState] || state.goodsState}
+                </span>
               </div>
               <p className="text-[12px] text-[#565b73]">
-                {state.orderedBags} {t.bags} · {formatRupees(activeTotal)} · Link{' '}
+                {state.orderedBags} {t.bags} · {formatRupees(activeTotal)} · {t.linkWord}{' '}
                 {state.privateLinkId}
               </p>
               <div className="grid grid-cols-2 gap-2 pt-1">
@@ -482,8 +486,8 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
                   .replace('{ordered}', String(state.orderedBags))}
               </h1>
               <p className="text-[12px] text-[#565b73]">
-                {state.looseBags}{' '}
                 {t.looseBagsNote
+                  .replace('{loose}', String(state.looseBags))
                   .replace('{code}', state.orderCode)
                   .replace('{ordered}', String(state.orderedBags))}
               </p>
@@ -501,6 +505,7 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
 
               {REROUTE_OPTIONS.map((opt, idx) => {
                 const isBest = idx === 0;
+                const localizedOpt = t.rerouteOptions[opt.id];
                 const deltaText =
                   opt.moneyKeptDelta > 0
                     ? `+${formatRupees(opt.moneyKeptDelta)}`
@@ -526,7 +531,7 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
                     }`}
                   >
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-[14px] font-extrabold">{opt.title}</span>
+                      <span className="text-[14px] font-extrabold">{localizedOpt.title}</span>
                       <span
                         className={`text-[13px] font-extrabold obl-num shrink-0 ${
                           isBest
@@ -540,7 +545,7 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
                       </span>
                     </div>
                     <p className={`text-[12px] ${isBest ? 'text-white/85' : 'text-[#565b73]'}`}>
-                      {opt.subtitle}
+                      {localizedOpt.subtitle}
                     </p>
                   </button>
                 );
@@ -559,7 +564,7 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
                 {state.approvals.suresh === 'approved' ? t.sureshSaidYes : t.waitingForReplies}
               </h1>
               <p className="text-[12px] text-[#565b73]">
-                {chosen.title} · {t.deadline}: {state.deadlineLabel}
+                {t.rerouteOptions[chosen.id].title} · {t.deadline}: {state.deadlineLabel}
               </p>
             </div>
 
@@ -632,7 +637,7 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
                         }
                         className="obl-btn-primary px-2.5 py-1 text-[11px]"
                       >
-                        Suresh Yes
+                        {t.sureshYesBtn}
                       </button>
                       <button
                         type="button"
@@ -674,7 +679,7 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
                     </div>
                     <div>
                       <p className="text-[14px] font-extrabold text-[#11152c]">{state.patilName}</p>
-                      <p className="text-[12px] text-[#565b73]">Return 100 {t.bags}</p>
+                      <p className="text-[12px] text-[#565b73]">{t.return100Bags}</p>
                     </div>
                   </div>
                   {state.approvals.patil === 'pending' && (
@@ -693,7 +698,7 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
                         }
                         className="obl-btn-primary px-2.5 py-1 text-[11px]"
                       >
-                        Patil Yes
+                        {t.patilYesBtn}
                       </button>
                       <button
                         type="button"
@@ -765,7 +770,7 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
                         }
                         className="obl-btn-primary px-2.5 py-1 text-[11px]"
                       >
-                        Driver Yes
+                        {t.driverYesBtn}
                       </button>
                       <button
                         type="button"
@@ -834,7 +839,7 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
             <div className="obl-lavender-box p-4 space-y-1.5 text-[13px]">
               <div className="flex justify-between">
                 <span>
-                  Order #{state.orderCode} ({state.buyerName})
+                  {t.orderWord} #{state.orderCode} ({state.buyerName})
                 </span>
                 <strong className="obl-num">
                   {state.orderedBags} {t.bags} · {formatRupees(activeTotal)}
@@ -850,7 +855,7 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
               )}
               <div className="flex justify-between pt-1 border-t border-[#d8dae5]">
                 <span>
-                  {state.patilName} (Purchase {state.patilPurchaseCode})
+                  {state.patilName} ({t.purchaseWord} {state.patilPurchaseCode})
                 </span>
                 <strong className="obl-num">{formatRupees(state.patilTotal)}</strong>
               </div>
@@ -965,10 +970,11 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
               <div className="py-3 flex justify-between items-center">
                 <div>
                   <p className="font-extrabold text-[#11152c]">
-                    {state.buyerName} (Order #{state.orderCode})
+                    {state.buyerName} ({t.orderWord} #{state.orderCode})
                   </p>
                   <p className="text-[12px] text-[#565b73]">
-                    {state.finalBillableBags} {t.billableBags} · {t.moneyLabel}: {state.moneyState}
+                    {state.finalBillableBags} {t.billableBags} · {t.moneyLabel}:{' '}
+                    {t.stateLabels[state.moneyState] || state.moneyState}
                   </p>
                 </div>
                 <span className="font-extrabold text-[#11152c] obl-num">
@@ -979,7 +985,7 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
               <div className="py-3 flex justify-between items-center">
                 <div>
                   <p className="font-extrabold text-[#11152c]">
-                    {state.patilName} (Purchase {state.patilPurchaseCode})
+                    {state.patilName} ({t.purchaseWord} {state.patilPurchaseCode})
                   </p>
                   <p className="text-[12px] text-[#565b73]">
                     {state.patilBags} {t.bags} @ {formatRupees(state.patilRate)}
@@ -1356,7 +1362,7 @@ export const ObligationDemoPage: React.FC<ObligationDemoPageProps> = ({ onExit }
                 {formatRupees(receiptPreview.billableAmount)}
               </p>
               <p className="text-[12px] text-[#565b73]">
-                {state.patilName} Purchase {state.patilPurchaseCode}:{' '}
+                {state.patilName} {t.purchaseWord} {state.patilPurchaseCode}:{' '}
                 <strong className="obl-num">{formatRupees(state.patilTotal)}</strong>
               </p>
             </div>
