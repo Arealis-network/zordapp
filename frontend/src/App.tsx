@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BottomNav } from './components/common/BottomNav';
 import { Toast } from './components/common/Toast';
+import { AddReminderSheet } from './components/modals/AddReminderSheet';
 import { AskQuestionSheet } from './components/modals/AskQuestionSheet';
 import { LogDeliverySheet } from './components/modals/LogDeliverySheet';
 import { RecordPaymentSheet } from './components/modals/RecordPaymentSheet';
@@ -82,6 +83,7 @@ const ZordShell: React.FC = () => {
         <LogDeliverySheet />
         <RecordPaymentSheet />
         <AskQuestionSheet />
+        <AddReminderSheet />
         <Toast />
       </div>
     </div>

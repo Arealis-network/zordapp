@@ -1,11 +1,13 @@
 import React from 'react';
 import {
   AlertCircle,
+  Bell,
   Check,
   ChevronRight,
   Clock,
   CreditCard,
   FileCheck,
+  Send,
   Share2,
   Truck,
   Upload,
@@ -53,6 +55,10 @@ export const OrderTrackingScreen: React.FC = () => {
     handleRejectProposal,
     setShowDeliverySheet,
     setShowPaymentSheet,
+    setShowReminderSheet,
+    reminders,
+    toggleReminderDone,
+    sendReminderInApp,
     trackingTab,
     setTrackingTab,
     evidenceInputRef,
@@ -65,6 +71,9 @@ export const OrderTrackingScreen: React.FC = () => {
     activeOrder.quantity > 0
       ? Math.min(100, Math.round((activeOrder.deliveredQty / activeOrder.quantity) * 100))
       : 0;
+  const orderReminders = reminders.filter(
+    (r) => r.orderId === activeOrder.id && r.status === 'pending'
+  );
 
   return (
     <div className="px-5 pt-4 pb-10 space-y-5 animate-fadeIn">
@@ -313,26 +322,112 @@ export const OrderTrackingScreen: React.FC = () => {
       )}
 
       {/* Primary Action Row */}
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-3 gap-2">
         <button
           type="button"
           onClick={() => setShowDeliverySheet(true)}
-          className={`py-3 px-3.5 text-xs flex items-center justify-center gap-1.5 ${primaryBtn()}`}
+          className={`py-3 px-2 text-xs flex items-center justify-center gap-1.5 ${primaryBtn()}`}
         >
-          <Truck className="w-4 h-4" />
-          <span>{t.logDelivery}</span>
+          <Truck className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">{t.logDelivery}</span>
         </button>
         <button
           type="button"
           onClick={() => setShowPaymentSheet(true)}
-          className={`py-3 px-3.5 text-xs flex items-center justify-center gap-1.5 ${secondaryBtn(
+          className={`py-3 px-2 text-xs flex items-center justify-center gap-1.5 ${secondaryBtn(
             darkMode
           )}`}
         >
-          <CreditCard className="w-4 h-4" />
-          <span>{t.recordPayment}</span>
+          <CreditCard className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">{t.recordPayment}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowReminderSheet(true)}
+          className={`py-3 px-2 text-xs flex items-center justify-center gap-1.5 ${secondaryBtn(
+            darkMode
+          )}`}
+        >
+          <Bell className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">{t.setReminder}</span>
         </button>
       </div>
+
+      {/* Active Reminders for this Order */}
+      {orderReminders.length > 0 && (
+        <div className={`${surfaceCard(darkMode)} p-4 space-y-2.5`}>
+          <div className="flex items-center justify-between">
+            <h3 className={`text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 ${primaryText(darkMode)}`}>
+              <Bell className="w-3.5 h-3.5 text-[#282D86] dark:text-[#9BA1F7]" />
+              <span>{t.remindersTitle}</span>
+            </h3>
+          </div>
+          <div className="space-y-2">
+            {orderReminders.map((rem) => {
+              const typeLabel =
+                rem.type === 'payment_receive'
+                  ? `${t.toReceive} · ${formatINR(rem.amount || 0)}`
+                  : rem.type === 'payment_pay'
+                  ? `${t.toPay} · ${formatINR(rem.amount || 0)}`
+                  : `${t.supplierDelivery} · ${rem.remainingQty ?? remainingQty} ${localizeUnit(
+                      rem.unit || activeOrder.unit,
+                      language
+                    )}`;
+              return (
+                <div
+                  key={rem.id}
+                  className={`rounded-lg p-3 border space-y-2 ${subtleSurface(darkMode)}`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className={`text-xs font-extrabold ${primaryText(darkMode)}`}>
+                        {typeLabel}
+                      </p>
+                      <p className={`text-[11px] ${secondaryText(darkMode)}`}>
+                        {rem.dueDate}
+                        {rem.note ? ` · ${rem.note}` : ''}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleReminderDone(rem.id, rem.orderId)}
+                      className={`px-2 py-1 text-[11px] shrink-0 ${secondaryBtn(darkMode)}`}
+                    >
+                      {t.markDone}
+                    </button>
+                  </div>
+                  {rem.sentInApp ? (
+                    <div className="flex items-center justify-between pt-0.5">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1E6B45] dark:text-emerald-300">
+                        <Check className="w-3.5 h-3.5" />
+                        <span>{t.reminderSentLabel}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => sendReminderInApp(rem)}
+                        className={`text-[11px] font-bold underline ${
+                          darkMode ? 'text-[#9BA1F7]' : 'text-[#282D86]'
+                        }`}
+                      >
+                        {t.sendReminderInApp}
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => sendReminderInApp(rem)}
+                      className={`w-full py-2 text-xs flex items-center justify-center gap-1.5 ${primaryBtn()}`}
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      <span>{t.sendReminderInApp}</span>
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Segmented Tabs */}
       <div

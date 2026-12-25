@@ -25,6 +25,26 @@ export type OrderStatus =
 
 export type ToastTone = 'dark' | 'success' | 'indigo';
 
+export type ReminderType = 'payment_receive' | 'payment_pay' | 'supplier_delivery';
+
+export interface OrderReminder {
+  id: string;
+  orderId: string;
+  orderCode: string;
+  counterpartyName: string;
+  type: ReminderType;
+  amount?: number;
+  remainingQty?: number;
+  unit?: string;
+  dueDate: string;
+  note: string;
+  status: 'pending' | 'done';
+  createdAt: string;
+  sentBy?: string;
+  sentInApp?: boolean;
+  acknowledgedBy?: string;
+}
+
 export interface CompletedOrderSummary {
   id: string;
   code: string;
@@ -123,6 +143,7 @@ export interface Order {
   evidence: EvidenceEntry[];
   history: HistoryEntry[];
   questions: QuestionEntry[];
+  reminders?: OrderReminder[];
 }
 
 export interface DraftOrder {
@@ -327,4 +348,28 @@ export interface TranslationDictionary {
   statusChangeProposed: string;
   statusCompleted: string;
   deliveredCountLabel: string;
+  remindersTitle: string;
+  setReminder: string;
+  remindOnWhatsApp: string;
+  markDone: string;
+  reminderTypeLabel: string;
+  reminderTypeReceive: string;
+  reminderTypePay: string;
+  reminderTypeDelivery: string;
+  dueWhenLabel: string;
+  dueToday: string;
+  dueTomorrow: string;
+  dueIn3Days: string;
+  dueNextWeek: string;
+  saveReminder: string;
+  reminderNoteOptional: string;
+  reminderNotePlaceholder: string;
+  noRemindersYet: string;
+  toReceive: string;
+  toPay: string;
+  supplierDelivery: string;
+  sendReminderInApp: string;
+  reminderSentLabel: string;
+  gotItBtn: string;
+  reminderFrom: string;
 }

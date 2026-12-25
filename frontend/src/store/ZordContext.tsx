@@ -12,6 +12,8 @@ import {
   DraftOrder,
   Language,
   Order,
+  OrderReminder,
+  ReminderType,
   ScreenId,
   TabId,
   ToastState,
@@ -93,6 +95,18 @@ interface ZordContextValue {
   setShowQuestionSheet: React.Dispatch<React.SetStateAction<boolean>>;
   questionText: string;
   setQuestionText: React.Dispatch<React.SetStateAction<string>>;
+  reminders: OrderReminder[];
+  showReminderSheet: boolean;
+  setShowReminderSheet: React.Dispatch<React.SetStateAction<boolean>>;
+  addReminder: (input: {
+    type: ReminderType;
+    amount?: number;
+    remainingQty?: number;
+    dueDate: string;
+    note: string;
+  }) => void;
+  toggleReminderDone: (id: string, orderId?: string) => void;
+  sendReminderInApp: (reminder: OrderReminder) => void;
   toast: ToastState | null;
   unreadNotifications: number;
   captureInputRef: React.RefObject<HTMLInputElement | null>;
@@ -248,6 +262,8 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [paymentInputAmount, setPaymentInputAmount] = useState<number | string>(14000);
   const [showQuestionSheet, setShowQuestionSheet] = useState<boolean>(false);
   const [questionText, setQuestionText] = useState<string>('');
+  const [showReminderSheet, setShowReminderSheet] = useState<boolean>(false);
+  const reminders: OrderReminder[] = orders.flatMap((o) => o.reminders || []);
 
   const [toast, setToast] = useState<ToastState | null>(null);
   const [unreadNotifications, setUnreadNotifications] = useState<number>(0);
@@ -356,6 +372,20 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
               latestQ?.text || 'Tap to view',
               'change',
               'indigo'
+            );
+          } else if (
+            (remote.reminders || []).some(
+              (r) =>
+                r.status === 'done' &&
+                (prev.reminders || []).some((pr) => pr.id === r.id && pr.status === 'pending')
+            )
+          ) {
+            notifyBuyer(
+              remote.id,
+              `${remote.counterpartyName} acknowledged reminder (#${remote.code})`,
+              'Marked as done in Zord',
+              'accept',
+              'success'
             );
           }
         });
@@ -931,6 +961,98 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setScreen('relationship');
   };
 
+  const mutateOrderById = (orderId: string, updater: (order: Order) => Order | null) => {
+    setOrders((prev) =>
+      prev.map((o) => {
+        if (o.id !== orderId) return o;
+        const updated = updater(o);
+        if (!updated) return o;
+        void syncOrderToFirestore(updated);
+        return updated;
+      })
+    );
+  };
+
+  const addReminder = (input: {
+    type: ReminderType;
+    amount?: number;
+    remainingQty?: number;
+    dueDate: string;
+    note: string;
+  }) => {
+    const newRem: OrderReminder = {
+      id: 'rem-' + Date.now(),
+      orderId: activeOrder.id,
+      orderCode: activeOrder.code,
+      counterpartyName: activeOrder.counterpartyName,
+      type: input.type,
+      amount: input.amount,
+      remainingQty: input.remainingQty,
+      unit: activeOrder.unit,
+      dueDate: input.dueDate,
+      note: input.note.trim(),
+      status: 'pending',
+      createdAt: 'Just now',
+      sentBy: activeOrder.buyerName,
+      sentInApp: true,
+    };
+
+    mutateActiveOrder((o) => ({
+      ...o,
+      reminders: [newRem, ...(o.reminders || [])],
+      history: [
+        ...o.history,
+        {
+          id: 'h-' + Date.now(),
+          version: o.version,
+          title: `Reminder sent to ${o.counterpartyName} (${input.dueDate})`,
+          time: 'Just now',
+          immutable: false,
+        },
+      ],
+    }));
+    setShowReminderSheet(false);
+    showToast(`${t.reminderSentLabel} — ${activeOrder.counterpartyName}`, 'success');
+  };
+
+  const toggleReminderDone = (id: string, orderId?: string) => {
+    const targetOrderId =
+      orderId || orders.find((o) => (o.reminders || []).some((r) => r.id === id))?.id || activeOrder.id;
+    mutateOrderById(targetOrderId, (o) => ({
+      ...o,
+      reminders: (o.reminders || []).map((r) =>
+        r.id === id
+          ? {
+              ...r,
+              status: r.status === 'done' ? 'pending' : 'done',
+              acknowledgedBy: isRecipientMode ? o.counterpartyName : o.buyerName,
+            }
+          : r
+      ),
+    }));
+    showToast(t.markDone, 'success');
+  };
+
+  const sendReminderInApp = (reminder: OrderReminder) => {
+    mutateOrderById(reminder.orderId, (o) => ({
+      ...o,
+      reminders: (o.reminders || []).map((r) =>
+        r.id === reminder.id ? { ...r, sentInApp: true, sentBy: o.buyerName } : r
+      ),
+      history: [
+        ...o.history,
+        {
+          id: 'h-' + Date.now(),
+          version: o.version,
+          title: `Reminder sent to ${o.counterpartyName} (${reminder.dueDate})`,
+          time: 'Just now',
+          immutable: false,
+        },
+      ],
+    }));
+    showToast(`${t.reminderSentLabel} — ${reminder.counterpartyName}`, 'success');
+  };
+
   return (
     <ZordContext.Provider
       value={{
@@ -992,6 +1114,12 @@ export const ZordProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setShowQuestionSheet,
         questionText,
         setQuestionText,
+        reminders,
+        showReminderSheet,
+        setShowReminderSheet,
+        addReminder,
+        toggleReminderDone,
+        sendReminderInApp,
         toast,
         unreadNotifications,
         captureInputRef,

@@ -1,4 +1,4 @@
-import { Activity, Counterparty, Order } from '../types/zord';
+import { Activity, Counterparty, Order, OrderReminder } from '../types/zord';
 import { buildShareUrl } from '../utils/shareLinks';
 
 export const INITIAL_COUNTERPARTIES: Counterparty[] = [
@@ -70,6 +70,37 @@ export const INITIAL_ORDERS: Order[] = [
       { id: 'h-3', version: 1, title: '60 bags delivered · ₹21,000 paid', time: 'Yesterday', immutable: false },
     ],
     questions: [],
+    reminders: [
+      {
+        id: 'rem-1',
+        orderId: 'ord-101',
+        orderCode: 'ZRD-104',
+        counterpartyName: 'ABC Traders',
+        type: 'supplier_delivery',
+        remainingQty: 40,
+        unit: 'bags',
+        dueDate: 'Tomorrow',
+        note: 'Remaining 40 cement bags pending dispatch',
+        status: 'pending',
+        createdAt: 'Today',
+        sentBy: 'Rahul Enterprises',
+        sentInApp: true,
+      },
+      {
+        id: 'rem-2',
+        orderId: 'ord-101',
+        orderCode: 'ZRD-104',
+        counterpartyName: 'ABC Traders',
+        type: 'payment_pay',
+        amount: 14000,
+        dueDate: 'In 3 days',
+        note: 'Balance after remaining 40 bags delivery',
+        status: 'pending',
+        createdAt: 'Today',
+        sentBy: 'Rahul Enterprises',
+        sentInApp: false,
+      },
+    ],
   },
   {
     id: 'ord-102',
@@ -140,6 +171,8 @@ export const INITIAL_ACTIVITIES: Activity[] = [
     type: 'lock',
   },
 ];
+
+export const INITIAL_REMINDERS: OrderReminder[] = [];
 
 export const EXTRACTION_STEPS: string[] = [
   'Reading order details & document...',

@@ -137,6 +137,7 @@ export const decodeOrderPayload = (encoded: string, fallbackShareLink = ''): Ord
           },
         ],
         questions: [],
+        reminders: [],
       };
     }
 

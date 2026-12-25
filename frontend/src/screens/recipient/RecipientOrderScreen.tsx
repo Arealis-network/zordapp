@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   AlertCircle,
+  Bell,
   CheckCircle2,
   Clock,
   HelpCircle,
@@ -20,6 +21,7 @@ import {
   localizeDeliveryDate,
   localizePaymentTerms,
   localizeProduct,
+  localizeUnit,
 } from '../../i18n/localizeData';
 import { useZord } from '../../store/ZordContext';
 import { formatINR } from '../../utils/formatters';
@@ -39,9 +41,13 @@ export const RecipientOrderScreen: React.FC = () => {
     setShowQuestionSheet,
     handleAcceptProposal,
     handleRejectProposal,
+    toggleReminderDone,
   } = useZord();
 
   const isMutuallyAccepted = activeOrder.mutuallyAccepted;
+  const incomingReminders = (activeOrder.reminders || []).filter(
+    (r) => r.status === 'pending' && r.sentInApp
+  );
 
   return (
     <div className="px-5 pt-4 pb-10 space-y-5 animate-fadeIn">
@@ -68,6 +74,53 @@ export const RecipientOrderScreen: React.FC = () => {
           <CheckCircle2 className="w-3.5 h-3.5" /> {t.verifiedAs}: {activeOrder.counterpartyName}
         </span>
       </div>
+
+      {/* Incoming In-App Reminders from Buyer */}
+      {incomingReminders.length > 0 && (
+        <div className="space-y-2">
+          {incomingReminders.map((rem) => {
+            const detailText =
+              rem.type === 'supplier_delivery'
+                ? `${t.supplierDelivery}: ${rem.remainingQty ?? 0} ${localizeUnit(
+                    rem.unit || activeOrder.unit,
+                    language
+                  )}`
+                : rem.type === 'payment_receive'
+                ? `${t.toPay}: ${formatINR(rem.amount || 0)}`
+                : `${t.toReceive}: ${formatINR(rem.amount || 0)}`;
+            return (
+              <div
+                key={rem.id}
+                className={`rounded-lg border p-3.5 flex items-start justify-between gap-3 animate-fadeIn ${subtleSurface(
+                  darkMode
+                )}`}
+              >
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <Bell className="w-4 h-4 text-[#282D86] dark:text-[#9BA1F7] shrink-0 mt-0.5" />
+                  <div className="min-w-0 space-y-0.5">
+                    <p className={`text-xs font-extrabold ${primaryText(darkMode)}`}>
+                      {t.reminderFrom} {rem.sentBy || activeOrder.buyerName}
+                    </p>
+                    <p className={`text-xs font-bold ${primaryText(darkMode)}`}>
+                      {detailText} · {rem.dueDate}
+                    </p>
+                    {rem.note && (
+                      <p className={`text-[11px] ${secondaryText(darkMode)}`}>{rem.note}</p>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => toggleReminderDone(rem.id, activeOrder.id)}
+                  className={`px-3 py-1.5 text-xs shrink-0 ${primaryBtn()}`}
+                >
+                  {t.gotItBtn}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Status Banners */}
       {proposalSentBanner && (
